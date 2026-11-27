@@ -1,4 +1,4 @@
-﻿import React from 'react';
+﻿import React, { useLayoutEffect } from 'react';
 import { Badge } from '../../components/primitives';
 import { GoogleIcon } from '../../components/primitives';
 import { TrafficLights } from './WindowChrome';
@@ -46,6 +46,31 @@ export function FloatingWindows({
   const vwNow = typeof window !== 'undefined' ? window.innerWidth : 1366;
   const vhNow = typeof window !== 'undefined' ? window.innerHeight : 860;
   const snapRect = ptr.snapPreview ? computeSnapBounds(ptr.snapPreview, vwNow, vhNow, dockVisible) : null;
+
+  useLayoutEffect(() => {
+    const maxBottomReserve = dockVisible ? 102 : 20;
+    visibleWindows.forEach((win) => {
+      if (ptr.isDraggingWindow(win.id)) return;
+      const el = ptr.windowRefs.current[win.id];
+      if (!el) return;
+      if (win.fullscreen) {
+        el.style.left = '0px';
+        el.style.top = '0px';
+        el.style.width = '100vw';
+        el.style.height = '100dvh';
+      } else if (win.maximized) {
+        el.style.left = '14px';
+        el.style.top = '10px';
+        el.style.width = 'calc(100% - 28px)';
+        el.style.height = `calc(100% - ${maxBottomReserve}px)`;
+      } else {
+        el.style.left = `${win.x}px`;
+        el.style.top = `${win.y}px`;
+        el.style.width = `${win.width}px`;
+        el.style.height = `${win.height}px`;
+      }
+    });
+  }, [visibleWindows, dockVisible, ptr]);
 
   return (
     <>
@@ -202,7 +227,7 @@ export function FloatingWindows({
               onPointerDown={(e) => ptr.handlePointerDownTitle(e, win)}
               onPointerMove={ptr.handlePointerMoveTitle}
               onPointerUp={ptr.finishDragTitle}
-              onPointerCancel={ptr.finishDragTitle}
+              onPointerCancel={ptr.cancelDragTitle}
               onDoubleClick={() => {
                 if (isFullscreen) onFullscreen(win.id);
                 else onMaximize(win.id);
