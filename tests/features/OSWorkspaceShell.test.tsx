@@ -16,6 +16,11 @@ import {
   computeWidgetResizeMagneticSnap,
   computeWindowMagneticSnap,
   computeSnapBounds,
+  CURRENT_ICON_ORDER_VERSION,
+  loadOSGLState,
+  reorderDesktopGridOnDrop,
+  saveOSGLState,
+  toFolderSlotKey,
   WORKSPACE_SHELL_CATALOG,
   type OSWorkspaceApp,
   type OSDesktopWidgetDefinition,
@@ -216,5 +221,128 @@ describe('Parametric OSWorkspaceShell, Magnetic Margins & OSGL Documentation', (
     expect(screen.getByTestId('win-body-analytics-hub')).toHaveTextContent(
       'Pencere İçeriği: analytics-hub'
     );
+  });
+
+  it('selects 3 desktop folders via right-to-left marquee and drags all 3 rightward together without stuck marquee or folder leakage', () => {
+    Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1440 });
+    Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 900 });
+
+    const scope = 'test-osgl-3folders';
+    const threeFolders = [
+      { id: 'f-ogrenci', name: 'öğrenci', appIds: ['m1'] },
+      { id: 'f-muhasebe', name: 'genel muhasebe', appIds: ['m2'] },
+      { id: 'f-satis', name: 'satış ve hizmetler', appIds: ['m3'] },
+    ];
+    const initialSlots: Record<string, number> = {
+      'analytics-hub': 0,
+      'billing-ops': 6,
+      [toFolderSlotKey('f-ogrenci')]: 18,
+      [toFolderSlotKey('f-muhasebe')]: 24,
+      [toFolderSlotKey('f-satis')]: 30,
+    };
+    saveOSGLState(scope, {
+      folders: threeFolders,
+      iconSlots: initialSlots,
+      iconOrderVersion: CURRENT_ICON_ORDER_VERSION,
+    } as Parameters<typeof saveOSGLState>[1]);
+
+    const extraApps: OSWorkspaceApp[] = [
+      ...SAMPLE_APPS,
+      { id: 'm1', label: 'Modül 1', shortLabel: 'M1', googleIcon: 'school', category: 'Öğrenci', gradient: '' },
+      { id: 'm2', label: 'Modül 2', shortLabel: 'M2', googleIcon: 'account_balance', category: 'Muhasebe', gradient: '' },
+      { id: 'm3', label: 'Modül 3', shortLabel: 'M3', googleIcon: 'shopping_bag', category: 'Satış', gradient: '' },
+    ];
+
+    render(
+      <ThemeProvider initialUserScopeKey={scope}>
+        <ToastProvider>
+          <OSWorkspaceShell
+            brandTitle="Muhasebe Portalı"
+            storageScopeKey={scope}
+            apps={extraApps}
+            renderWindowContent={(id) => <div>{id}</div>}
+          />
+        </ToastProvider>
+      </ThemeProvider>
+    );
+
+    const grid = screen.getByTestId('osgl-desktop-grid');
+    const f1El = document.querySelector('[data-osgl-folder-id="f-ogrenci"]') as HTMLElement;
+    const f2El = document.querySelector('[data-osgl-folder-id="f-muhasebe"]') as HTMLElement;
+    const f3El = document.querySelector('[data-osgl-folder-id="f-satis"]') as HTMLElement;
+    expect(f1El).not.toBeNull();
+    expect(f2El).not.toBeNull();
+    expect(f3El).not.toBeNull();
+
+    // Mock bounding boxes matching columns 3, 4, 5
+    vi.spyOn(grid, 'getBoundingClientRect').mockReturnValue({
+      x: 0, y: 40, left: 0, top: 40, width: 1440, height: 860, right: 1440, bottom: 900, toJSON: () => ({}),
+    });
+    vi.spyOn(f1El, 'getBoundingClientRect').mockReturnValue({
+      x: 340, y: 60, left: 340, top: 60, width: 96, height: 108, right: 436, bottom: 168, toJSON: () => ({}),
+    });
+    vi.spyOn(f2El, 'getBoundingClientRect').mockReturnValue({
+      x: 452, y: 60, left: 452, top: 60, width: 96, height: 108, right: 548, bottom: 168, toJSON: () => ({}),
+    });
+    vi.spyOn(f3El, 'getBoundingClientRect').mockReturnValue({
+      x: 564, y: 60, left: 564, top: 60, width: 96, height: 108, right: 660, bottom: 168, toJSON: () => ({}),
+    });
+
+    // 1) Press on empty space to the right (x=720) and drag RIGHT-TO-LEFT across all 3 folders (to x=320)
+    fireEvent.pointerDown(grid, { button: 0, clientX: 720, clientY: 110, pointerId: 1 });
+    fireEvent.pointerMove(grid, { clientX: 320, clientY: 130, pointerId: 1 });
+    expect(screen.getByTestId('osgl-marquee-box')).toBeInTheDocument();
+    expect(f1El.getAttribute('data-osgl-selected')).toBe('true');
+    expect(f2El.getAttribute('data-osgl-selected')).toBe('true');
+    expect(f3El.getAttribute('data-osgl-selected')).toBe('true');
+
+    // Release pointer -> marquee disappears cleanly while all 3 folders stay selected
+    fireEvent.pointerUp(grid, { clientX: 320, clientY: 130, pointerId: 1 });
+    expect(screen.queryByTestId('osgl-marquee-box')).toBeNull();
+    expect(f1El.getAttribute('data-osgl-selected')).toBe('true');
+    expect(f2El.getAttribute('data-osgl-selected')).toBe('true');
+    expect(f3El.getAttribute('data-osgl-selected')).toBe('true');
+
+    // 2) Right-clicking desktop while only folders are selected must NOT leak folder keys into "Seçilenlerle Klasör Oluştur"
+    fireEvent.contextMenu(grid, { clientX: 700, clientY: 300 });
+    expect(screen.getByText('Yeni Klasör Oluştur')).toBeInTheDocument();
+    expect(screen.queryByText(/Seçilenlerle Klasör Oluştur/i)).toBeNull();
+    expect(screen.queryByText(/Seçili Modülleri Aç/i)).toBeNull();
+
+    // 3) Dragging 'f-ogrenci' (col 3) onto 'f-satis' (col 5 -> +2 columns right) shifts ALL 3 folders right by 2 columns!
+    fireEvent.dragStart(f1El);
+    expect(f1El.getAttribute('data-osgl-selected')).toBe('true');
+    expect(f2El.getAttribute('data-osgl-selected')).toBe('true');
+    expect(f3El.getAttribute('data-osgl-selected')).toBe('true');
+    fireEvent.dragOver(f3El);
+    fireEvent.drop(f3El);
+    fireEvent.dragEnd(f1El);
+
+    const savedSlots = loadOSGLState(scope)?.iconSlots ?? {};
+    const colOf = (slot: number, rows: number) => Math.floor(slot / rows);
+    // Relative column spacing (+1, +1) preserved and shifted rightward together!
+    expect(savedSlots[toFolderSlotKey('f-satis')] > savedSlots[toFolderSlotKey('f-muhasebe')]).toBe(true);
+    expect(savedSlots[toFolderSlotKey('f-muhasebe')] > savedSlots[toFolderSlotKey('f-ogrenci')]).toBe(true);
+    expect(savedSlots[toFolderSlotKey('f-ogrenci')]).toBeGreaterThan(18);
+    expect(colOf(savedSlots[toFolderSlotKey('f-muhasebe')], 6) - colOf(savedSlots[toFolderSlotKey('f-ogrenci')], 6)).toBe(1);
+
+    // Pure grid solver verification for 6 rows x 10 cols: [18, 24, 30] dragged +2 cols right -> [30, 36, 42]
+    const pureNext = reorderDesktopGridOnDrop({
+      apps: extraApps,
+      folders: threeFolders,
+      prevSlots: initialSlots,
+      draggedSlotKey: toFolderSlotKey('f-ogrenci'),
+      targetSlot: 30,
+      selectedAppIds: [
+        toFolderSlotKey('f-ogrenci'),
+        toFolderSlotKey('f-muhasebe'),
+        toFolderSlotKey('f-satis'),
+      ],
+      rowsPerColumn: 6,
+      colsCount: 10,
+    });
+    expect(pureNext[toFolderSlotKey('f-ogrenci')]).toBe(30);
+    expect(pureNext[toFolderSlotKey('f-muhasebe')]).toBe(36);
+    expect(pureNext[toFolderSlotKey('f-satis')]).toBe(42);
   });
 });
