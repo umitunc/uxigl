@@ -11,6 +11,7 @@
   Trash2,
   XCircle,
 } from 'lucide-react';
+import { fromFolderSlotKey } from './desktopFoldersAndDock';
 import { ContextMenuItem, ContextSubMenu } from './WindowChrome';
 import type { DesktopFolder, FloatingWindowState, OSWorkspaceApp } from './types';
 import type { ItemContextMenuState } from './useFoldersAndDockState';
@@ -107,9 +108,10 @@ export function ItemContextMenu({
 
   const isPinned = effectiveDockIds.includes(targetApp.id);
   const openWin = windows.find((w) => w.appId === targetApp.id);
+  const selectedOnlyAppIds = selectedAppIds.filter((id) => !fromFolderSlotKey(id));
   const batchIds =
-    menu.kind === 'app' && selectedAppIds.length > 1 && selectedAppIds.includes(targetApp.id)
-      ? selectedAppIds
+    menu.kind === 'app' && selectedOnlyAppIds.length > 1 && selectedOnlyAppIds.includes(targetApp.id)
+      ? selectedOnlyAppIds
       : [targetApp.id];
 
   return (

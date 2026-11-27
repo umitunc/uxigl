@@ -10,6 +10,7 @@
   Sparkles,
   Trash2,
 } from 'lucide-react';
+import { fromFolderSlotKey } from './desktopFoldersAndDock';
 import { OS_WALLPAPERS, type OSWallpaperId } from './osglEngine';
 import { ContextMenuItem } from './WindowChrome';
 import { OS_THEME_STUDIO_APP_ID, type WindowArrangeMode } from './types';
@@ -47,6 +48,8 @@ export function ContextMenu({
   onSwitchToClassic?: () => void;
   onCloseMenu: () => void;
 }) {
+  const selectedOnlyAppIds = selectedAppIds.filter((id) => !fromFolderSlotKey(id));
+
   return (
     <div
       data-macos-context="true"
@@ -75,22 +78,22 @@ export function ContextMenu({
         <ContextMenuItem
           icon={<FolderPlus size={14} />}
           label={
-            selectedAppIds.length > 0
-              ? `Seçilenlerle Klasör Oluştur (${selectedAppIds.length})`
+            selectedOnlyAppIds.length > 0
+              ? `Seçilenlerle Klasör Oluştur (${selectedOnlyAppIds.length})`
               : 'Yeni Klasör Oluştur'
           }
           onClick={() => {
-            onCreateFolder(selectedAppIds.length > 0 ? selectedAppIds : undefined);
+            onCreateFolder(selectedOnlyAppIds.length > 0 ? selectedOnlyAppIds : undefined);
             onCloseMenu();
           }}
         />
       )}
-      {selectedAppIds.length > 0 && (
+      {selectedOnlyAppIds.length > 0 && (
         <ContextMenuItem
           icon={<Sparkles size={14} />}
-          label={`Seçili Modülleri Aç (${selectedAppIds.length})`}
+          label={`Seçili Modülleri Aç (${selectedOnlyAppIds.length})`}
           onClick={() => {
-            selectedAppIds.forEach((id) => onOpenApp(id));
+            selectedOnlyAppIds.forEach((id) => onOpenApp(id));
             onCloseMenu();
           }}
         />
