@@ -20,6 +20,8 @@ export const WINDOW_MIN_WIDTH = 380;
 export const WINDOW_MIN_HEIGHT = 220;
 export const WINDOW_MAGNETIC_MARGIN = 12;
 export const WINDOW_MAGNETIC_SNAP_THRESHOLD = 14;
+export const EDGE_SNAP_TRIGGER_PX = 32;
+export const EDGE_SNAP_HYSTERESIS_PX = 56;
 
 export interface WindowMagneticSnapResult {
   x: number;
@@ -144,7 +146,7 @@ export function clampWindowDragPosition(
   vh: number
 ): { x: number; y: number } {
   const { workspaceW, workspaceH } = getWorkspaceMetrics(vw, vh);
-  const minVisibleTitleW = Math.min(140, Math.max(64, winW));
+  const minVisibleTitleW = Math.min(winW, Math.max(220, Math.round(winW * 0.35)));
   const minX = Math.min(0, minVisibleTitleW - winW);
   const maxX = Math.max(0, workspaceW - minVisibleTitleW);
   const maxY = Math.max(0, workspaceH - 38);
@@ -246,7 +248,13 @@ export function computeWindowMagneticSnap(params: {
   let guideX: MagneticGuideLine | null = null;
   let guideY: MagneticGuideLine | null = null;
 
+  const minOnScreenX = margin;
+  const maxOnScreenX = Math.max(margin, workspaceW - margin - winW);
+  const minOnScreenY = margin;
+  const maxOnScreenY = Math.max(margin, workspaceH - dockReserve - winH);
+
   const considerX = (targetX: number, guide: MagneticGuideLine) => {
+    if (targetX < minOnScreenX || targetX > maxOnScreenX) return;
     const dist = Math.abs(clamped.x - targetX);
     if (dist <= threshold && dist < bestDx) {
       bestDx = dist;
@@ -256,6 +264,7 @@ export function computeWindowMagneticSnap(params: {
   };
 
   const considerY = (targetY: number, guide: MagneticGuideLine) => {
+    if (targetY < minOnScreenY || targetY > maxOnScreenY) return;
     const dist = Math.abs(clamped.y - targetY);
     if (dist <= threshold && dist < bestDy) {
       bestDy = dist;
@@ -322,11 +331,11 @@ export function computeWindowMagneticSnap(params: {
         kind: 'margin',
       });
       if (bestDx > threshold) {
-        if (clamped.x >= sRight - 3 && clamped.x < rightGapX) {
+        if (clamped.x >= sRight - 3 && clamped.x < rightGapX && rightGapX <= maxOnScreenX) {
           bestX = rightGapX;
           bestDx = 0;
           guideX = { orientation: 'vertical', pos: Math.round(sRight + margin / 2), start: vStart, end: vEnd, kind: 'margin' };
-        } else if (clamped.x + winW > s.x - margin && clamped.x + winW <= s.x + 3) {
+        } else if (clamped.x + winW > s.x - margin && clamped.x + winW <= s.x + 3 && leftGapX >= minOnScreenX) {
           bestX = leftGapX;
           bestDx = 0;
           guideX = { orientation: 'vertical', pos: Math.round(s.x - margin / 2), start: vStart, end: vEnd, kind: 'margin' };
@@ -353,7 +362,7 @@ export function computeWindowMagneticSnap(params: {
         kind: 'margin',
       });
       if (bestDy > threshold) {
-        if (clamped.y >= sBottom - 3 && clamped.y < belowGapY) {
+        if (clamped.y >= sBottom - 3 && clamped.y < belowGapY && belowGapY <= maxOnScreenY) {
           bestY = belowGapY;
           bestDy = 0;
           guideY = {
@@ -363,7 +372,7 @@ export function computeWindowMagneticSnap(params: {
             end: Math.max(bestX + winW, sRight),
             kind: 'margin',
           };
-        } else if (clamped.y + winH > s.y - margin && clamped.y + winH <= s.y + 3) {
+        } else if (clamped.y + winH > s.y - margin && clamped.y + winH <= s.y + 3 && aboveGapY >= minOnScreenY) {
           bestY = aboveGapY;
           bestDy = 0;
           guideY = {
@@ -520,15 +529,17 @@ export function detectEdgeSnapZone(
   clientX: number,
   clientY: number,
   vw: number,
-  vh: number
+  vh: number,
+  activeZone: SnapZone = null
 ): SnapZone {
   const safeVw = Number.isFinite(vw) && vw > 0 ? vw : 1366;
   const safeVh = Number.isFinite(vh) && vh > 0 ? vh : 860;
   const cornerSpan = 92;
-  const nearLeft = clientX <= 18;
-  const nearRight = clientX >= safeVw - 18;
-  const nearTop = clientY <= DESKTOP_TOP_BAR_H + 12;
-  const nearBottom = clientY >= safeVh - 22;
+  const edgePx = EDGE_SNAP_TRIGGER_PX;
+  const nearLeft = clientX <= edgePx;
+  const nearRight = clientX >= safeVw - edgePx;
+  const nearTop = clientY <= DESKTOP_TOP_BAR_H + 14;
+  const nearBottom = clientY >= safeVh - 24;
 
   if ((nearLeft && clientY <= DESKTOP_TOP_BAR_H + cornerSpan) || (nearTop && clientX <= cornerSpan)) {
     return 'top-left';
@@ -542,9 +553,25 @@ export function detectEdgeSnapZone(
   if ((nearRight && clientY >= safeVh - cornerSpan) || (nearBottom && clientX >= safeVw - cornerSpan)) {
     return 'bottom-right';
   }
-  if (clientY <= DESKTOP_TOP_BAR_H + 8) return 'maximize';
-  if (clientX <= 14) return 'left-half';
-  if (clientX >= safeVw - 14) return 'right-half';
+  if (clientY <= DESKTOP_TOP_BAR_H + 12) return 'maximize';
+  if (clientX <= edgePx) return 'left-half';
+  if (clientX >= safeVw - edgePx) return 'right-half';
+
+  if (activeZone === 'left-half' && clientX <= EDGE_SNAP_HYSTERESIS_PX) return 'left-half';
+  if (activeZone === 'right-half' && clientX >= safeVw - EDGE_SNAP_HYSTERESIS_PX) return 'right-half';
+  if (activeZone === 'maximize' && clientY <= DESKTOP_TOP_BAR_H + 28) return 'maximize';
+  if (activeZone === 'top-left' && clientX <= cornerSpan + 24 && clientY <= DESKTOP_TOP_BAR_H + cornerSpan + 24) {
+    return 'top-left';
+  }
+  if (activeZone === 'top-right' && clientX >= safeVw - cornerSpan - 24 && clientY <= DESKTOP_TOP_BAR_H + cornerSpan + 24) {
+    return 'top-right';
+  }
+  if (activeZone === 'bottom-left' && clientX <= cornerSpan + 24 && clientY >= safeVh - cornerSpan - 24) {
+    return 'bottom-left';
+  }
+  if (activeZone === 'bottom-right' && clientX >= safeVw - cornerSpan - 24 && clientY >= safeVh - cornerSpan - 24) {
+    return 'bottom-right';
+  }
   return null;
 }
 
