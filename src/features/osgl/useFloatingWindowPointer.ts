@@ -1,8 +1,10 @@
-﻿import React, { useRef, useState } from 'react';
+﻿import React, { useEffect, useRef, useState } from 'react';
 import type { FloatingWindowState, WindowBounds } from './types';
 import type { MagneticGuideLine } from './widgetLayout';
 import {
+  clampWindowDragPosition,
   computeResizedWindowBounds,
+  computeSnapBounds,
   computeUnmaximizeDragOrigin,
   computeWindowMagneticSnap,
   computeWindowResizeMagneticSnap,
@@ -92,14 +94,29 @@ export function useFloatingWindowPointer({
       rafId: null,
     };
     setMagneticGuides([]);
-    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    try {
+      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+    } catch {
+      // Synthetic pointer events in unit tests may lack an active browser pointerId
+    }
   };
 
   const handlePointerMoveTitle = (e: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
-    const dx = e.clientX - drag.startX;
-    const dy = e.clientY - drag.startY;
+    // If mouse button was already released at the monitor/browser edge without element pointerup firing,
+    // immediately finalize (committing active snapZone!) so the window never keeps sliding with the cursor!
+    if (
+      (e.pointerType === 'mouse' || !e.pointerType) &&
+      typeof e.buttons === 'number' &&
+      e.buttons === 0 &&
+      (e.nativeEvent.isTrusted || (e.nativeEvent as PointerEvent & { __forceButtonsCheck?: boolean }).__forceButtonsCheck)
+    ) {
+      finishDragTitle(e);
+      return;
+    }
+    let dx = e.clientX - drag.startX;
+    let dy = e.clientY - drag.startY;
     if (!drag.moved && Math.hypot(dx, dy) < 5) return;
 
     const vw = typeof window !== 'undefined' ? window.innerWidth : 1366;
@@ -123,6 +140,8 @@ export function useFloatingWindowPointer({
       drag.curX = origin.x;
       drag.curY = origin.y;
       drag.moved = true;
+      dx = 0;
+      dy = 0;
       setWindows((prev) =>
         prev.map((w) =>
           w.id === drag.winId
@@ -138,11 +157,10 @@ export function useFloatingWindowPointer({
             : w
         )
       );
-      return;
     }
 
     drag.moved = true;
-    const nextZone = detectEdgeSnapZone(e.clientX, e.clientY, vw, vh);
+    const nextZone = detectEdgeSnapZone(e.clientX, e.clientY, vw, vh, drag.snapZone);
     if (nextZone !== drag.snapZone) {
       drag.snapZone = nextZone;
       setSnapPreview(nextZone);
@@ -150,8 +168,15 @@ export function useFloatingWindowPointer({
 
     if (nextZone) {
       setMagneticGuides([]);
-      drag.curX = drag.origX + dx;
-      drag.curY = drag.origY + dy;
+      const clampedEdge = clampWindowDragPosition(
+        drag.origX + dx,
+        drag.origY + dy,
+        drag.winW,
+        vw,
+        vh
+      );
+      drag.curX = clampedEdge.x;
+      drag.curY = clampedEdge.y;
     } else {
       const magnetic = computeWindowMagneticSnap({
         rawX: drag.origX + dx,
@@ -180,22 +205,80 @@ export function useFloatingWindowPointer({
     }
   };
 
-  const finishDragTitle = () => {
+  const finishDragTitle = (e?: React.PointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
     if (drag.rafId !== null) cancelAnimationFrame(drag.rafId);
+    if (e) {
+      try {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore synthetic release errors
+      }
+    }
     const { winId, curX, curY, moved, snapZone } = drag;
     dragRef.current = null;
     setSnapPreview(null);
     setMagneticGuides([]);
     if (!moved) return;
+
+    const el = windowRefs.current[winId];
     if (snapZone) {
+      const vw = typeof window !== 'undefined' ? window.innerWidth : 1366;
+      const vh = typeof window !== 'undefined' ? window.innerHeight : 860;
+      if (el) {
+        if (snapZone === 'maximize') {
+          const maxBottomReserve = dockVisible ? 102 : 20;
+          el.style.left = '14px';
+          el.style.top = '10px';
+          el.style.width = 'calc(100% - 28px)';
+          el.style.height = `calc(100% - ${maxBottomReserve}px)`;
+        } else {
+          const snapped = computeSnapBounds(snapZone, vw, vh, dockVisible);
+          el.style.left = `${snapped.x}px`;
+          el.style.top = `${snapped.y}px`;
+          el.style.width = `${snapped.width}px`;
+          el.style.height = `${snapped.height}px`;
+          el.style.setProperty('--osgl-win-body-h', `${Math.max(220, snapped.height - 38)}px`);
+        }
+      }
       onSnapWindow(winId, snapZone);
       return;
+    }
+
+    if (el) {
+      el.style.left = `${curX}px`;
+      el.style.top = `${curY}px`;
     }
     setWindows((prev) =>
       prev.map((w) => (w.id === winId ? { ...w, x: curX, y: curY, restoreBounds: undefined } : w))
     );
+  };
+
+  const cancelDragTitle = (e?: React.PointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    if (drag.rafId !== null) cancelAnimationFrame(drag.rafId);
+    if (e) {
+      try {
+        if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // Ignore synthetic release errors
+      }
+    }
+    const { winId, origX, origY } = drag;
+    dragRef.current = null;
+    setSnapPreview(null);
+    setMagneticGuides([]);
+    const el = windowRefs.current[winId];
+    if (el) {
+      el.style.left = `${origX}px`;
+      el.style.top = `${origY}px`;
+    }
   };
 
   const handlePointerDownResize = (
@@ -273,13 +356,40 @@ export function useFloatingWindowPointer({
     }
   };
 
+  const latestFinishRef = useRef({ finishDragTitle, finishResize, cancelDragTitle });
+  latestFinishRef.current = { finishDragTitle, finishResize, cancelDragTitle };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onGlobalRelease = () => {
+      if (dragRef.current) latestFinishRef.current.finishDragTitle();
+      if (resizeRef.current) latestFinishRef.current.finishResize();
+    };
+    const onWindowBlur = () => {
+      if (dragRef.current) latestFinishRef.current.finishDragTitle();
+      if (resizeRef.current) latestFinishRef.current.finishResize();
+    };
+    window.addEventListener('pointerup', onGlobalRelease, true);
+    window.addEventListener('mouseup', onGlobalRelease, true);
+    window.addEventListener('blur', onWindowBlur);
+    return () => {
+      window.removeEventListener('pointerup', onGlobalRelease, true);
+      window.removeEventListener('mouseup', onGlobalRelease, true);
+      window.removeEventListener('blur', onWindowBlur);
+    };
+  }, []);
+
+  const isDraggingWindow = (winId: string) => dragRef.current?.winId === winId;
+
   return {
     windowRefs,
     snapPreview,
     magneticGuides,
+    isDraggingWindow,
     handlePointerDownTitle,
     handlePointerMoveTitle,
     finishDragTitle,
+    cancelDragTitle,
     handlePointerDownResize,
     handlePointerMoveResize,
     finishResize,
