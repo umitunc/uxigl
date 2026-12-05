@@ -34,6 +34,7 @@ export const WorkspaceShellGallery: React.FC<{
         <button
           type="button"
           data-testid="uxigl-shell-card-auto"
+          aria-pressed={isAuto}
           onClick={() => onChange('auto')}
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 5,
@@ -44,7 +45,7 @@ export const WorkspaceShellGallery: React.FC<{
             fontSize: 11.5, fontWeight: 700, cursor: 'pointer',
           }}
         >
-          <Sparkles size={12} />
+          <Sparkles size={12} aria-hidden="true" />
           <span>Rol Varsayılanı ({defaultRoleShell.toUpperCase()})</span>
         </button>
       </div>
@@ -53,19 +54,21 @@ export const WorkspaceShellGallery: React.FC<{
         {WORKSPACE_SHELL_CATALOG.map((item) => {
           const isSelected = !isAuto && effectiveConcrete === item.id;
           const isEffectiveViaAuto = isAuto && effectiveConcrete === item.id;
+          const isActive = isSelected || isEffectiveViaAuto;
           return (
             <button
               key={item.id}
               type="button"
               data-testid={`uxigl-shell-card-${item.id}`}
+              aria-pressed={isActive}
               onClick={() => onChange(item.id)}
               style={{
                 position: 'relative', display: 'flex', flexDirection: 'column',
                 minWidth: 0, overflow: 'hidden',
                 gap: 7, padding: 10, borderRadius: 12,
-                border: isSelected || isEffectiveViaAuto ? '2px solid var(--uxu-primary)' : '1px solid var(--uxu-border-subtle, rgba(148,163,184,0.25))',
+                border: isActive ? '2px solid var(--uxu-primary)' : '1px solid var(--uxu-border-subtle, rgba(148,163,184,0.25))',
                 background:
-                  isSelected || isEffectiveViaAuto
+                  isActive
                     ? 'color-mix(in srgb, var(--uxu-primary) 10%, var(--uxu-bg-elevated, var(--surface)))'
                     : 'var(--uxu-surface-tonal, rgba(148,163,184,0.06))',
                 color: 'var(--uxu-text-primary, var(--text))', textAlign: 'left', cursor: 'pointer',
@@ -79,7 +82,7 @@ export const WorkspaceShellGallery: React.FC<{
                   {item.name}
                 </strong>
                 <span style={{ flexShrink: 0, display: 'inline-flex' }}>
-                  <Badge size="xs" variant="tonal" tone={isSelected || isEffectiveViaAuto ? 'primary' : 'neutral'}>
+                  <Badge size="xs" variant="tonal" tone={isActive ? 'primary' : 'neutral'}>
                     {item.badge}
                   </Badge>
                 </span>
@@ -96,7 +99,7 @@ export const WorkspaceShellGallery: React.FC<{
                 </span>
               )}
 
-              {(isSelected || isEffectiveViaAuto) && (
+              {isActive && (
                 <span
                   aria-hidden="true"
                   style={{
