@@ -13,6 +13,7 @@ export function DesktopFolderTile({
   folder,
   folderApps,
   slotIdx,
+  tileRef,
   isRenaming,
   isSelected,
   isDragged,
@@ -28,6 +29,7 @@ export function DesktopFolderTile({
   iconGradColor2,
   iconColor,
   onOpenFolder,
+  onToggleSelect,
   onCommitRename,
   onContextMenu,
   onDragStart,
@@ -40,6 +42,7 @@ export function DesktopFolderTile({
   folder: DesktopFolder;
   folderApps: OSWorkspaceApp[];
   slotIdx: number;
+  tileRef?: (el: HTMLDivElement | null) => void;
   isRenaming: boolean;
   isSelected: boolean;
   isDragged: boolean;
@@ -55,9 +58,10 @@ export function DesktopFolderTile({
   iconGradColor2: string;
   iconColor: string;
   onOpenFolder: () => void;
+  onToggleSelect?: () => void;
   onCommitRename: (nextName: string) => void;
   onContextMenu: (e: React.MouseEvent) => void;
-  onDragStart: () => void;
+  onDragStart: (e: React.DragEvent<HTMLDivElement>) => void;
   onDragOver: (e: React.DragEvent) => void;
   onDragLeave: () => void;
   onDrop: (e: React.DragEvent) => void;
@@ -102,6 +106,7 @@ export function DesktopFolderTile({
     <div
       ref={tileRef}
       key={`folder-${folder.id}-${slotIdx}`}
+      ref={tileRef}
       data-osgl-folder-id={folder.id}
       data-osgl-selected={isSelected ? 'true' : 'false'}
       draggable={!isRenaming}
@@ -114,6 +119,10 @@ export function DesktopFolderTile({
       onClick={(e) => {
         if (isRenaming) return;
         e.stopPropagation();
+        if ((e.ctrlKey || e.metaKey || e.shiftKey) && onToggleSelect) {
+          onToggleSelect();
+          return;
+        }
         onOpenFolder();
       }}
       className="macosgl-app-btn"

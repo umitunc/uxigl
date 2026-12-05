@@ -78,6 +78,7 @@ export function DesktopIconTile({
       ref={buttonRef}
       type="button"
       data-osgl-app-icon={app.id}
+      data-osgl-selected={isSelected ? 'true' : 'false'}
       title={app.description ? `${app.label} — ${app.description}` : app.label}
       draggable
       onDragStart={onDragStart}

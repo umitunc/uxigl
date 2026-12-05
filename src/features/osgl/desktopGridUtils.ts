@@ -74,6 +74,28 @@ export function buildResetDesktopSlots(
   return next;
 }
 
+export function resolveMovingSelectionKeys(
+  draggedSlotKey: string | null,
+  selectedAppIds: string[]
+): string[] {
+  if (!draggedSlotKey) return [];
+  return selectedAppIds.length > 1 && selectedAppIds.includes(draggedSlotKey)
+    ? selectedAppIds
+    : [draggedSlotKey];
+}
+
+export function shouldDropAppsIntoFolder(params: {
+  draggedSlotKey: string | null;
+  selectedAppIds: string[];
+  targetOccupant: GridCellOccupant | undefined;
+}): boolean {
+  const { draggedSlotKey, selectedAppIds, targetOccupant } = params;
+  if (!draggedSlotKey || targetOccupant?.kind !== 'folder') return false;
+  const moving = resolveMovingSelectionKeys(draggedSlotKey, selectedAppIds);
+  if (moving.length === 0 || moving.includes(targetOccupant.slotKey)) return false;
+  return moving.every((key) => !fromFolderSlotKey(key));
+}
+
 function resolveMovingKeysAndDelta(params: {
   slotByKey: Map<string, number>;
   draggedSlotKey: string;
