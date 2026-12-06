@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import type React from 'react';
+import { useId, useRef, useState } from 'react';
 import { GoogleIcon } from '../../components/primitives';
 import { AppearanceTab, WallpaperTab } from './theme-studio/AppearanceAndWallpaperTabs';
 import { DesktopDockTab, IconsTab } from './theme-studio/DesktopAndIconsTabs';
+import { WindowBehaviorsTab } from './theme-studio/WindowBehaviorsTab';
 import {
   OS_THEME_CATEGORIES,
   type OSThemeCategory,
@@ -20,8 +22,31 @@ export type { OSThemeStudioProps };
  */
 export function OSThemeStudioPanel(props: OSThemeStudioProps) {
   const [activeCategory, setActiveCategory] = useState<OSThemeCategory>('appearance');
+  const tabIdPrefix = useId();
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const currentMeta =
     OS_THEME_CATEGORIES.find((c) => c.id === activeCategory) ?? OS_THEME_CATEGORIES[0];
+
+  const getTabId = (id: OSThemeCategory) => `${tabIdPrefix}-tab-${id}`;
+  const getPanelId = (id: OSThemeCategory) => `${tabIdPrefix}-panel-${id}`;
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowDown') {
+      nextIdx = (idx + 1) % OS_THEME_CATEGORIES.length;
+    } else if (e.key === 'ArrowUp') {
+      nextIdx = (idx - 1 + OS_THEME_CATEGORIES.length) % OS_THEME_CATEGORIES.length;
+    } else if (e.key === 'Home') {
+      nextIdx = 0;
+    } else if (e.key === 'End') {
+      nextIdx = OS_THEME_CATEGORIES.length - 1;
+    }
+    if (nextIdx !== null) {
+      e.preventDefault();
+      setActiveCategory(OS_THEME_CATEGORIES[nextIdx].id);
+      tabRefs.current[nextIdx]?.focus();
+    }
+  };
 
   return (
     <div
@@ -40,6 +65,9 @@ export function OSThemeStudioPanel(props: OSThemeStudioProps) {
       {/* SOL KATEGORİ MENÜSÜ */}
       <aside
         className="osgl-theme-studio-aside macosgl-scroll"
+        role="tablist"
+        aria-orientation="vertical"
+        aria-label="OS Tema Stüdyosu Kategorileri"
         style={{
           padding: '12px 10px',
           borderRight: '1px solid var(--uxu-border-subtle)',
@@ -49,14 +77,23 @@ export function OSThemeStudioPanel(props: OSThemeStudioProps) {
           gap: 4,
         }}
       >
-        {OS_THEME_CATEGORIES.map((cat) => {
+        {OS_THEME_CATEGORIES.map((cat, idx) => {
           const active = cat.id === activeCategory;
           return (
             <button
               key={cat.id}
+              ref={(el) => {
+                tabRefs.current[idx] = el;
+              }}
               type="button"
+              role="tab"
+              id={getTabId(cat.id)}
+              aria-selected={active}
+              aria-controls={getPanelId(cat.id)}
+              tabIndex={active ? 0 : -1}
               data-testid={`os-theme-tab-${cat.id}`}
               onClick={() => setActiveCategory(cat.id)}
+              onKeyDown={(e) => handleTabKeyDown(e, idx)}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -74,6 +111,7 @@ export function OSThemeStudioPanel(props: OSThemeStudioProps) {
               }}
             >
               <span
+                aria-hidden="true"
                 style={{
                   width: 26,
                   height: 26,
@@ -97,7 +135,13 @@ export function OSThemeStudioPanel(props: OSThemeStudioProps) {
       </aside>
 
       {/* SAĞ AYAR SAHNESİ */}
-      <section className="osgl-theme-studio-main macosgl-scroll" style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0, minHeight: 0, overflowY: 'auto' }}>
+      <section
+        className="osgl-theme-studio-main macosgl-scroll"
+        role="tabpanel"
+        id={getPanelId(activeCategory)}
+        aria-labelledby={getTabId(activeCategory)}
+        style={{ padding: '18px 22px', display: 'flex', flexDirection: 'column', gap: 18, minWidth: 0, minHeight: 0, overflowY: 'auto' }}
+      >
         <div>
           <h3
             style={{
@@ -125,6 +169,7 @@ export function OSThemeStudioPanel(props: OSThemeStudioProps) {
         {activeCategory === 'appearance' && <AppearanceTab {...props} />}
         {activeCategory === 'wallpaper' && <WallpaperTab {...props} />}
         {activeCategory === 'desktop' && <DesktopDockTab {...props} />}
+        {activeCategory === 'windows' && <WindowBehaviorsTab {...props} />}
         {activeCategory === 'icons' && <IconsTab {...props} />}
         {activeCategory === 'typography' && <TypographyTab {...props} />}
         {activeCategory === 'performance' && <PerformanceResetTab {...props} />}

@@ -215,7 +215,10 @@ export const OSWorkspaceShell: React.FC<OSWorkspaceShellProps> = ({
       customBgUrl={os.customBgUrl} setCustomBgUrl={os.setCustomBgUrl} uploadedBgDataUrl={os.uploadedBgDataUrl} setUploadedBgDataUrl={os.setUploadedBgDataUrl}
       qualityMode={os.qualityMode} setQualityMode={os.setQualityMode} dockVisible={os.dockVisible} setDockVisible={os.setDockVisible}
       widgetsVisible={os.widgetsVisible} setWidgetsVisible={os.setWidgetsVisible} windowAnimation={os.windowAnimation} setWindowAnimation={os.setWindowAnimation}
-      windowControlsSide={os.windowControlsSide} setWindowControlsSide={os.setWindowControlsSide} iconBgStyle={os.iconBgStyle} setIconBgStyle={os.setIconBgStyle}
+      windowControlsSide={os.windowControlsSide} setWindowControlsSide={os.setWindowControlsSide}
+      windowOpenMode={os.windowOpenMode} setWindowOpenMode={os.setWindowOpenMode}
+      fixedWindowSize={os.fixedWindowSize} setFixedWindowSize={os.setFixedWindowSize}
+      iconBgStyle={os.iconBgStyle} setIconBgStyle={os.setIconBgStyle}
       iconBgColor={os.iconBgColor} setIconBgColor={os.setIconBgColor} iconGradColor1={os.iconGradColor1} setIconGradColor1={os.setIconGradColor1}
       iconGradColor2={os.iconGradColor2} setIconGradColor2={os.setIconGradColor2} iconColor={os.iconColor} setIconColor={os.setIconColor}
       iconSizePx={os.iconSizePx} setIconSizePx={os.setIconSizePx} onResetIcons={os.resetIconSlots} onResetWidgets={os.resetWidgetPositions}
@@ -370,6 +373,15 @@ export const OSWorkspaceShell: React.FC<OSWorkspaceShellProps> = ({
               onOpenDockCustomizer={() => os.setDockCustomizerOpen(true)}
               onMoveAppsToFolder={(fId, ids) => { os.moveAppsToFolder(fId, ids); os.setSelectedAppIds([]); }}
               onCreateFolderWithApps={(ids) => { os.createFolder({ initialAppIds: ids }); os.setSelectedAppIds([]); }}
+              windowOpenModeByApp={os.windowOpenModeByApp}
+              onSetAppWindowOpenMode={(appId, mode) =>
+                os.setWindowOpenModeByApp((prev) => {
+                  const next = { ...prev };
+                  if (mode) next[appId] = mode;
+                  else delete next[appId];
+                  return next;
+                })
+              }
               onCloseMenu={() => os.setItemContextMenu(null)}
             />
           )}

@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { GripHorizontal, Palette, RotateCcw, X } from 'lucide-react';
 import { Badge } from '../../components/primitives';
 import { GoogleIcon } from '../../components/primitives';
@@ -69,6 +69,29 @@ export const ThemeStudioDrawer: React.FC<ThemeStudioDrawerProps> = ({
   const theme = useTheme();
   const [activeTab, setActiveTab] = useState<StudioDrawerTabId>('appearance');
   const win = useFloatingStudioWindow(open, onClose);
+  const tabIdPrefix = useId();
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const getTabId = (id: StudioDrawerTabId) => `${tabIdPrefix}-tab-${id}`;
+  const getPanelId = (id: StudioDrawerTabId) => `${tabIdPrefix}-panel-${id}`;
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, idx: number) => {
+    let nextIdx: number | null = null;
+    if (e.key === 'ArrowDown') {
+      nextIdx = (idx + 1) % STUDIO_DRAWER_CATEGORIES.length;
+    } else if (e.key === 'ArrowUp') {
+      nextIdx = (idx - 1 + STUDIO_DRAWER_CATEGORIES.length) % STUDIO_DRAWER_CATEGORIES.length;
+    } else if (e.key === 'Home') {
+      nextIdx = 0;
+    } else if (e.key === 'End') {
+      nextIdx = STUDIO_DRAWER_CATEGORIES.length - 1;
+    }
+    if (nextIdx !== null) {
+      e.preventDefault();
+      setActiveTab(STUDIO_DRAWER_CATEGORIES[nextIdx].id);
+      tabRefs.current[nextIdx]?.focus();
+    }
+  };
 
   const sidebarVariant: SidebarVariant =
     propSidebarVariant ?? theme.preferences.sidebarVariant ?? 'standard';
@@ -164,6 +187,9 @@ export const ThemeStudioDrawer: React.FC<ThemeStudioDrawerProps> = ({
           }}
         >
           <aside
+            role="tablist"
+            aria-orientation="vertical"
+            aria-label="Tema Stüdyosu Kategorileri"
             style={{
               padding: '12px 10px',
               borderRight: '1px solid var(--uxu-border-subtle)',
@@ -174,13 +200,22 @@ export const ThemeStudioDrawer: React.FC<ThemeStudioDrawerProps> = ({
               overflowY: 'auto',
             }}
           >
-            {STUDIO_DRAWER_CATEGORIES.map((cat) => {
+            {STUDIO_DRAWER_CATEGORIES.map((cat, idx) => {
               const active = cat.id === activeTab;
               return (
                 <button
                   key={cat.id}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
                   type="button"
+                  role="tab"
+                  id={getTabId(cat.id)}
+                  aria-selected={active}
+                  aria-controls={getPanelId(cat.id)}
+                  tabIndex={active ? 0 : -1}
                   onClick={() => setActiveTab(cat.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
                   style={{
                     display: 'flex', alignItems: 'center', gap: 10, width: '100%',
                     padding: '8px 10px', borderRadius: 10, border: 'none',
@@ -190,6 +225,7 @@ export const ThemeStudioDrawer: React.FC<ThemeStudioDrawerProps> = ({
                   }}
                 >
                   <span
+                    aria-hidden="true"
                     style={{
                       width: 25, height: 25, borderRadius: 7, background: cat.badgeBg, color: '#ffffff',
                       display: 'inline-flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
@@ -203,7 +239,13 @@ export const ThemeStudioDrawer: React.FC<ThemeStudioDrawerProps> = ({
             })}
           </aside>
 
-          <div className="uxu-theme-modal__body" style={{ overflowY: 'auto', padding: '16px 20px' }}>
+          <div
+            className="uxu-theme-modal__body"
+            role="tabpanel"
+            id={getPanelId(activeTab)}
+            aria-labelledby={getTabId(activeTab)}
+            style={{ overflowY: 'auto', padding: '16px 20px' }}
+          >
             {activeTab === 'appearance' && (
               <StudioShellAndAppearanceTab
                 theme={theme}

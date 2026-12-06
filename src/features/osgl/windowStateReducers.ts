@@ -2,10 +2,13 @@ import { osWasmEngine } from './osglEngine';
 import {
   CURRENT_WINDOW_MAX_VERSION,
   OS_THEME_STUDIO_APP_ID,
+  type AppWindowOpenMode,
+  type FixedWindowSize,
   type FloatingWindowState,
   type OSWorkspaceApp,
   type WindowArrangeMode,
   type WindowBounds,
+  type WindowOpenMode,
 } from './types';
 import {
   clampWindowToViewport,
@@ -48,6 +51,9 @@ export function buildOpenedWindowList(params: {
   appId: string;
   apps: OSWorkspaceApp[];
   windowBoundsByApp: Record<string, WindowBounds>;
+  windowOpenMode?: WindowOpenMode;
+  fixedWindowSize?: FixedWindowSize;
+  windowOpenModeByApp?: Record<string, AppWindowOpenMode>;
   nextZ: number;
   vw: number;
   vh: number;
@@ -63,23 +69,35 @@ export function buildOpenedWindowList(params: {
   const savedBounds = params.windowBoundsByApp[params.appId];
   const offset = (params.prev.length % 5) * 26;
   const isStudio = params.appId === OS_THEME_STUDIO_APP_ID;
+  const effectiveMode: WindowOpenMode =
+    params.windowOpenModeByApp?.[params.appId] ?? params.windowOpenMode ?? 'remember';
   const defaultW = isStudio
     ? 820
-    : appMeta?.defaultSize?.width ?? Math.min(1920, Math.round(params.vw * 0.84));
+    : effectiveMode === 'fixed' && params.fixedWindowSize
+      ? Math.min(params.vw - 32, Math.max(420, params.fixedWindowSize.width))
+      : appMeta?.defaultSize?.width ?? Math.min(1920, Math.round(params.vw * 0.84));
   const defaultH = isStudio
     ? 600
-    : appMeta?.defaultSize?.height ??
-      Math.min(1080, Math.round((params.vh - DESKTOP_TOP_BAR_H) * 0.86));
+    : effectiveMode === 'fixed' && params.fixedWindowSize
+      ? Math.min(params.vh - DESKTOP_TOP_BAR_H - 32, Math.max(320, params.fixedWindowSize.height))
+      : appMeta?.defaultSize?.height ??
+        Math.min(1080, Math.round((params.vh - DESKTOP_TOP_BAR_H) * 0.86));
 
+  const useSaved = effectiveMode === 'remember' && Boolean(savedBounds);
   const initialBounds: WindowBounds = {
-    x: savedBounds?.x ?? Math.max(24, Math.round((params.vw - defaultW) / 2) + offset - 26),
-    y: savedBounds?.y ?? Math.max(16, Math.round((params.vh - DESKTOP_TOP_BAR_H - defaultH) / 2) + offset - 26),
-    width: isStudio ? Math.max(760, savedBounds?.width ?? defaultW) : Math.min(1920, savedBounds?.width ?? defaultW),
-    height: isStudio ? Math.max(540, savedBounds?.height ?? defaultH) : Math.min(1080, savedBounds?.height ?? defaultH),
+    x: useSaved ? savedBounds!.x : Math.max(24, Math.round((params.vw - defaultW) / 2) + (effectiveMode === 'remember' ? offset - 26 : 0)),
+    y: useSaved ? savedBounds!.y : Math.max(16, Math.round((params.vh - DESKTOP_TOP_BAR_H - defaultH) / 2) + (effectiveMode === 'remember' ? offset - 26 : 0)),
+    width: isStudio ? Math.max(760, useSaved ? savedBounds!.width : defaultW) : Math.min(1920, useSaved ? savedBounds!.width : defaultW),
+    height: isStudio ? Math.max(540, useSaved ? savedBounds!.height : defaultH) : Math.min(1080, useSaved ? savedBounds!.height : defaultH),
   };
 
   const isLargeScreen = params.vw > 1920 || params.vh > 1080;
-  const startMaximized = appMeta?.defaultMaximized ?? (!isStudio && !savedBounds && !isLargeScreen);
+  const startMaximized =
+    effectiveMode === 'maximized'
+      ? !isStudio
+      : effectiveMode === 'optimum' || effectiveMode === 'fixed'
+        ? false
+        : (appMeta?.defaultMaximized ?? (!isStudio && !savedBounds && !isLargeScreen));
   const newWin = clampWindowToViewport(
     {
       id: `win-${params.appId}-${Date.now()}`,

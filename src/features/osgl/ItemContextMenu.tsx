@@ -1,9 +1,14 @@
 import {
+  Check,
   ExternalLink,
   FolderInput,
   FolderOpen,
   FolderPlus,
+  History,
+  LayoutGrid,
+  Maximize2,
   Minus,
+  Monitor,
   Pencil,
   Pin,
   PinOff,
@@ -12,7 +17,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { ContextMenuItem, ContextSubMenu } from './WindowChrome';
-import type { DesktopFolder, FloatingWindowState, OSWorkspaceApp } from './types';
+import type { AppWindowOpenMode, DesktopFolder, FloatingWindowState, OSWorkspaceApp } from './types';
 import type { ItemContextMenuState } from './useFoldersAndDockState';
 
 export function ItemContextMenu({
@@ -33,6 +38,8 @@ export function ItemContextMenu({
   onOpenDockCustomizer,
   onMoveAppsToFolder,
   onCreateFolderWithApps,
+  windowOpenModeByApp,
+  onSetAppWindowOpenMode,
   onCloseMenu,
 }: {
   menu: ItemContextMenuState;
@@ -52,6 +59,8 @@ export function ItemContextMenu({
   onOpenDockCustomizer: () => void;
   onMoveAppsToFolder: (folderId: string, appIds: string[]) => void;
   onCreateFolderWithApps: (appIds: string[]) => void;
+  windowOpenModeByApp?: Record<string, AppWindowOpenMode>;
+  onSetAppWindowOpenMode?: (appId: string, mode: AppWindowOpenMode | undefined) => void;
   onCloseMenu: () => void;
 }) {
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
@@ -153,6 +162,30 @@ export function ItemContextMenu({
         label={isPinned ? "Alt Dock'tan Kaldır" : "Alt Dock'a Sabitle"}
         onClick={() => { onTogglePinToDock(targetApp.id); onCloseMenu(); }}
       />
+      {onSetAppWindowOpenMode && batchIds.length === 1 && (
+        <ContextSubMenu icon={<Monitor size={14} />} label="Pencere Açılış Modu" isDark={isDark}>
+          {(
+            [
+              { id: 'maximized', label: 'Daima Tam Ekran', icon: <Maximize2 size={14} /> },
+              { id: 'optimum', label: 'Optimum Ortalı', icon: <LayoutGrid size={14} /> },
+              { id: 'remember', label: 'Son Konum ve Boyutu Hatırla', icon: <History size={14} /> },
+            ] as const
+          ).map((opt) => {
+            const isCurrent = windowOpenModeByApp?.[targetApp.id] === opt.id;
+            return (
+              <ContextMenuItem
+                key={opt.id}
+                icon={isCurrent ? <Check size={14} /> : opt.icon}
+                label={opt.label}
+                onClick={() => {
+                  onSetAppWindowOpenMode(targetApp.id, isCurrent ? undefined : opt.id);
+                  onCloseMenu();
+                }}
+              />
+            );
+          })}
+        </ContextSubMenu>
+      )}
 
       {menu.kind === 'dock-app' && (
         <>

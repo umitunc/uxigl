@@ -1,12 +1,15 @@
 ﻿import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   OS_THEME_STUDIO_APP_ID,
+  type AppWindowOpenMode,
+  type FixedWindowSize,
   type FloatingWindowState,
   type OSWorkspaceApp,
   type PersistedOSGLState,
   type QualityMode,
   type WindowArrangeMode,
   type WindowBounds,
+  type WindowOpenMode,
 } from './types';
 import { clampWindowToViewport, type SnapZone } from './windowGeometry';
 import {
@@ -37,6 +40,9 @@ export function useWindowManager({
   windowAnimation,
   qualityMode,
   dockVisible = true,
+  windowOpenMode,
+  fixedWindowSize,
+  windowOpenModeByApp,
   notify,
 }: {
   apps: OSWorkspaceApp[];
@@ -47,6 +53,9 @@ export function useWindowManager({
   windowAnimation: boolean;
   qualityMode: QualityMode;
   dockVisible?: boolean;
+  windowOpenMode?: WindowOpenMode;
+  fixedWindowSize?: FixedWindowSize;
+  windowOpenModeByApp?: Record<string, AppWindowOpenMode>;
   notify: (input: {
     title: string;
     description: string;
@@ -168,7 +177,18 @@ export function useWindowManager({
       const vw = typeof window !== 'undefined' ? window.innerWidth : 1366;
       const vh = typeof window !== 'undefined' ? window.innerHeight : 860;
       setWindows((prev) =>
-        buildOpenedWindowList({ prev, appId, apps, windowBoundsByApp, nextZ, vw, vh })
+        buildOpenedWindowList({
+          prev,
+          appId,
+          apps,
+          windowBoundsByApp,
+          windowOpenMode,
+          fixedWindowSize,
+          windowOpenModeByApp,
+          nextZ,
+          vw,
+          vh,
+        })
       );
       notifyWindowReflow();
     },
