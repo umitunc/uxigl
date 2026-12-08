@@ -66,9 +66,13 @@ export function DesktopFolderTile({
   onDragEnd: () => void;
   tileRef?: (el: HTMLDivElement | null) => void;
 }) {
+  const theme = useOptionalTheme();
   const [draftName, setDraftName] = useState(folder.name);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const accent = folder.color || primaryColor;
+  const rawFontScale = (theme?.preferences as { fontScale?: number } | undefined)?.fontScale ?? 1;
+  const labelFontScale = rawFontScale > 3 ? rawFontScale / 100 : rawFontScale;
+  const labelFontSize = Math.max(9, Math.min(20, Math.round(12 * labelFontScale)));
 
   useEffect(() => {
     setDraftName(folder.name);
@@ -294,11 +298,7 @@ export function DesktopFolderTile({
       ) : (
         <span
           style={{
-            fontSize: (() => {
-              const raw = (useOptionalTheme()?.preferences as { fontScale?: number } | undefined)?.fontScale ?? 1;
-              const f = raw > 3 ? raw / 100 : raw;
-              return Math.max(9, Math.min(20, Math.round(12 * f)));
-            })(),
+            fontSize: labelFontSize,
             fontWeight: 700,
             letterSpacing: '-0.01em',
             color: '#ffffff',
