@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { GoogleIcon } from '../../components/primitives';
 import {
@@ -78,6 +78,17 @@ export function Dock({
   const draggedAppIdRef = React.useRef<string | null>(null);
   const [overflowOpen, setOverflowOpen] = useState(false);
 
+  useEffect(() => {
+    if (!overflowOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOverflowOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [overflowOpen]);
+
   const renderDockTooltip = (label: string) => (
     <span
       role="tooltip"
@@ -130,6 +141,8 @@ export function Dock({
 
   return (
     <div
+      role="toolbar"
+      aria-label="Uygulama Dock Çubuğu"
       data-macos-dock="true"
       onMouseEnter={mag.handleMouseEnter}
       onMouseMove={mag.handleMouseMove}
@@ -333,6 +346,8 @@ export function Dock({
             ref={(el) => { mag.dockItemRefs.current[visibleDockApps.length + visibleRunningUnpinned.length] = el; }}
             type="button"
             aria-label={`Diğer ${overflowApps.length} uygulama`}
+            aria-haspopup="menu"
+            aria-expanded={overflowOpen}
             onMouseEnter={() => mag.setHoveredIdx(visibleDockApps.length + visibleRunningUnpinned.length)}
             onMouseLeave={() => mag.setHoveredIdx((prev) => (prev === visibleDockApps.length + visibleRunningUnpinned.length ? null : prev))}
             onClick={() => setOverflowOpen((v) => !v)}
@@ -353,6 +368,8 @@ export function Dock({
           </button>
           {overflowOpen && (
             <div
+              role="menu"
+              aria-label="Diğer uygulamalar"
               style={{
                 position: 'absolute',
                 bottom: 'calc(100% + 14px)',
@@ -377,6 +394,7 @@ export function Dock({
                 <button
                   key={`overflow-${app.id}`}
                   type="button"
+                  role="menuitem"
                   onClick={() => {
                     onOpenApp(app.id);
                     setOverflowOpen(false);
@@ -432,6 +450,7 @@ export function Dock({
             ref={(el) => { mag.dockItemRefs.current[idx] = el; }}
             type="button"
             aria-label={action.label}
+            aria-haspopup={action.id === 'dock-customize' ? 'dialog' : undefined}
             onMouseEnter={() => mag.setHoveredIdx(idx)}
             onMouseLeave={() => mag.setHoveredIdx((prev) => (prev === idx ? null : prev))}
             onClick={action.onClick}

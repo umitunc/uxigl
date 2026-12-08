@@ -106,6 +106,10 @@ export function DesktopFolderTile({
     <div
       ref={tileRef}
       key={`folder-${folder.id}-${slotIdx}`}
+      role="button"
+      tabIndex={0}
+      aria-label={`${folder.name} Klasörü`}
+      aria-pressed={isSelected}
       data-osgl-folder-id={folder.id}
       data-osgl-selected={isSelected ? 'true' : 'false'}
       draggable={!isRenaming}
@@ -119,6 +123,14 @@ export function DesktopFolderTile({
         if (isRenaming) return;
         e.stopPropagation();
         onOpenFolder();
+      }}
+      onKeyDown={(e) => {
+        if (isRenaming || e.target !== e.currentTarget) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          onOpenFolder();
+        }
       }}
       className="macosgl-app-btn"
       style={{

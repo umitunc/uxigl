@@ -46,6 +46,17 @@ export function DesktopFolderPopoverModal({
     }
   }, [folder]);
 
+  useEffect(() => {
+    if (!folder) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [folder, onClose]);
+
   const folderApps = useMemo(() => {
     if (!folder) return [];
     return folder.appIds
@@ -187,6 +198,7 @@ export function DesktopFolderPopoverModal({
             <button
               type="button"
               aria-label="Klasör Ayarları"
+              aria-expanded={settingsOpen}
               title="Klasör Ayarları"
               onClick={() => setSettingsOpen((v) => !v)}
               style={{
@@ -196,7 +208,7 @@ export function DesktopFolderPopoverModal({
                 display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
               }}
             >
-              <Settings size={13} />
+              <Settings size={13} aria-hidden="true" />
             </button>
             <button
               type="button" aria-label="Klasörü Kapat" onClick={onClose}
@@ -206,7 +218,7 @@ export function DesktopFolderPopoverModal({
                 color: 'inherit', display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
               }}
             >
-              <X size={13} />
+              <X size={13} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -223,7 +235,10 @@ export function DesktopFolderPopoverModal({
             <div style={{ display: 'inline-flex', gap: 5, alignItems: 'center' }}>
               {FOLDER_COLOR_PRESETS.map((hex) => (
                 <button
-                  key={hex} type="button" aria-label={`Klasör rengi ${hex}`}
+                  key={hex}
+                  type="button"
+                  aria-label={`Klasör rengi ${hex}`}
+                  aria-pressed={accent === hex}
                   onClick={() => onRecolorFolder(folder.id, hex)}
                   style={{
                     width: 14, height: 14, borderRadius: '50%', background: hex, padding: 0, cursor: 'pointer',
@@ -235,14 +250,16 @@ export function DesktopFolderPopoverModal({
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
               <button
-                type="button" onClick={() => setEditingApps((v) => !v)}
+                type="button"
+                aria-pressed={editingApps}
+                onClick={() => setEditingApps((v) => !v)}
                 style={{
                   display: 'inline-flex', alignItems: 'center', gap: 4, padding: '4px 9px', borderRadius: 999, border: 'none',
                   background: editingApps ? accent : isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,23,42,0.08)',
                   color: editingApps ? '#ffffff' : 'inherit', fontSize: 11, fontWeight: 700, cursor: 'pointer',
                 }}
               >
-                <Plus size={12} /> {editingApps ? 'Bitti' : 'Ekle / Çıkar'}
+                <Plus size={12} aria-hidden="true" /> {editingApps ? 'Bitti' : 'Ekle / Çıkar'}
               </button>
               <button
                 type="button" title="Klasörü dağıt (modülleri masaüstüne geri çıkar)"
@@ -252,7 +269,7 @@ export function DesktopFolderPopoverModal({
                   background: 'rgba(239, 68, 68, 0.14)', color: '#ef4444', fontSize: 11, fontWeight: 700, cursor: 'pointer',
                 }}
               >
-                <Trash2 size={12} /> Dağıt
+                <Trash2 size={12} aria-hidden="true" /> Dağıt
               </button>
             </div>
           </div>
@@ -293,7 +310,9 @@ export function DesktopFolderPopoverModal({
                       }}
                     >
                       <button
-                        type="button" onClick={() => { onOpenApp(app.id); onClose(); }}
+                        type="button"
+                        aria-label={app.label}
+                        onClick={() => { onOpenApp(app.id); onClose(); }}
                         style={{
                           width: Math.max(44, Math.min(72, iconSizePx)),
                           height: Math.max(44, Math.min(72, iconSizePx)),
@@ -310,6 +329,7 @@ export function DesktopFolderPopoverModal({
                           return (
                             <span
                               className="osgl-folder-popover-glyph"
+                              aria-hidden="true"
                               style={{
                                 width: glyphSize,
                                 height: glyphSize,
@@ -346,7 +366,7 @@ export function DesktopFolderPopoverModal({
                           display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
                         }}
                       >
-                        <FolderOutput size={11} />
+                        <FolderOutput size={11} aria-hidden="true" />
                       </button>
                       <span style={{ fontSize: 11.5, fontWeight: 600, textAlign: 'center', lineHeight: 1.2 }}>
                         {app.shortLabel || app.label}

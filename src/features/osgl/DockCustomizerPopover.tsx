@@ -1,4 +1,4 @@
-﻿import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ArrowLeft, ArrowRight, Check, RotateCcw, X } from 'lucide-react';
 import { GoogleIcon } from '../../components/primitives';
@@ -59,6 +59,17 @@ export function DockCustomizerPopover({
     );
   }, [allDesktopApps, query]);
 
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const moveStep = (appId: string, dir: -1 | 1) => {
@@ -116,7 +127,7 @@ export function DockCustomizerPopover({
                 color: 'inherit', fontSize: 12, fontWeight: 700, cursor: 'pointer',
               }}
             >
-              <RotateCcw size={13} /> Varsayılana Dön
+              <RotateCcw size={13} aria-hidden="true" /> Varsayılana Dön
             </button>
             <button
               type="button"
@@ -128,7 +139,7 @@ export function DockCustomizerPopover({
                 color: 'inherit', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
               }}
             >
-              <X size={14} />
+              <X size={14} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -170,7 +181,7 @@ export function DockCustomizerPopover({
                           opacity: idx === 0 ? 0.35 : 0.85, background: 'transparent', color: 'inherit', padding: 0,
                         }}
                       >
-                        <ArrowLeft size={11} />
+                        <ArrowLeft size={11} aria-hidden="true" />
                       </button>
                       <button
                         type="button"
@@ -182,7 +193,7 @@ export function DockCustomizerPopover({
                           opacity: idx === pinnedApps.length - 1 ? 0.35 : 0.85, background: 'transparent', color: 'inherit', padding: 0,
                         }}
                       >
-                        <ArrowRight size={11} />
+                        <ArrowRight size={11} aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -194,6 +205,7 @@ export function DockCustomizerPopover({
           <input
             type="search"
             placeholder="Modül ara..."
+            aria-label="Modül ara"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             style={{
@@ -210,6 +222,7 @@ export function DockCustomizerPopover({
                 <button
                   key={app.id}
                   type="button"
+                  aria-pressed={pinned}
                   onClick={() => onTogglePinToDock(app.id)}
                   style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8,
@@ -227,7 +240,7 @@ export function DockCustomizerPopover({
                       {app.label}
                     </span>
                   </span>
-                  {pinned && <Check size={14} style={{ color: primaryColor, flexShrink: 0 }} />}
+                  {pinned && <Check size={14} aria-hidden="true" style={{ color: primaryColor, flexShrink: 0 }} />}
                 </button>
               );
             })}

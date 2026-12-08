@@ -1,4 +1,4 @@
-﻿import { Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { GoogleIcon } from '../../components/primitives';
 import type { DesktopFolder, OSWorkspaceApp } from './types';
 
@@ -24,6 +24,7 @@ export function FolderAppCatalogEditor({
       <input
         type="search"
         placeholder="Klasöre eklenecek modülü ara..."
+        aria-label="Klasöre eklenecek modülü ara"
         value={filterText}
         onChange={(e) => setFilterText(e.target.value)}
         style={{
@@ -44,6 +45,7 @@ export function FolderAppCatalogEditor({
             <button
               key={app.id}
               type="button"
+              aria-pressed={checked}
               onClick={() => {
                 const next = checked
                   ? folder.appIds.filter((id) => id !== app.id)
@@ -75,7 +77,7 @@ export function FolderAppCatalogEditor({
                   {app.label}
                 </span>
               </span>
-              {checked && <Check size={14} style={{ color: accent, flexShrink: 0 }} />}
+              {checked && <Check size={14} aria-hidden="true" style={{ color: accent, flexShrink: 0 }} />}
             </button>
           );
         })}
