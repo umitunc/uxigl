@@ -59,6 +59,10 @@ export interface ModalProps extends IdentifiableProps {
   tone?: SemanticTone | 'glass';
   /** Renders macOS window traffic light controls in the top-left header. */
   showMacTrafficLights?: boolean;
+  /** Whether clicking the backdrop overlay dismisses the modal (defaults to `false`). */
+  closeOnBackdrop?: boolean;
+  /** Whether pressing the Escape key dismisses the modal (defaults to `false`). */
+  closeOnEscape?: boolean;
   /** Main dialog body content. */
   children: React.ReactNode;
 }
@@ -98,12 +102,14 @@ export const Modal: React.FC<ModalProps> = ({
   variant = 'default',
   tone = 'primary',
   showMacTrafficLights = false,
+  closeOnBackdrop = false,
+  closeOnEscape = false,
   children,
 }) => {
   const titleId = useId();
   const subtitleId = useId();
 
-  useKeyboardShortcut('Escape', onClose, { enabled: open });
+  useKeyboardShortcut('Escape', onClose, { enabled: open && closeOnEscape });
   const mouseDownOnBackdropRef = useRef(true);
 
   useEffect(() => {
@@ -148,7 +154,11 @@ export const Modal: React.FC<ModalProps> = ({
         mouseDownOnBackdropRef.current = e.target === e.currentTarget;
       }}
       onClick={(e) => {
-        if (e.target === e.currentTarget && mouseDownOnBackdropRef.current !== false) {
+        if (
+          closeOnBackdrop &&
+          e.target === e.currentTarget &&
+          mouseDownOnBackdropRef.current !== false
+        ) {
           onClose();
         }
         mouseDownOnBackdropRef.current = true;

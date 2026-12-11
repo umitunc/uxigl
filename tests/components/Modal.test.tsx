@@ -94,7 +94,7 @@ describe('Modal', () => {
     expect(document.body.style.overflow).toBe('auto');
   });
 
-  it('invokes onClose via close button, Escape key, and backdrop click, but not when clicking inside modal content', async () => {
+  it('does not close on Escape or backdrop click by default, only via close button', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
 
@@ -108,20 +108,47 @@ describe('Modal', () => {
     await user.click(screen.getByText('İçerik metni'));
     expect(onClose).not.toHaveBeenCalled();
 
-    // Clicking close button invokes onClose
-    await user.click(screen.getByRole('button', { name: 'Pencereyi kapat' }));
-    expect(onClose).toHaveBeenCalledTimes(1);
-
-    // Pressing Escape invokes onClose
+    // Pressing Escape does NOT close by default
     await user.keyboard('{Escape}');
-    expect(onClose).toHaveBeenCalledTimes(2);
+    expect(onClose).not.toHaveBeenCalled();
 
-    // Clicking backdrop invokes onClose (Modal portals into document.body)
+    // Clicking backdrop does NOT close by default
     const backdrop =
       container.querySelector('.uxu-modal-backdrop') ??
       document.body.querySelector('.uxu-modal-backdrop');
     expect(backdrop).not.toBeNull();
     await user.click(backdrop!);
-    expect(onClose).toHaveBeenCalledTimes(3);
+    expect(onClose).not.toHaveBeenCalled();
+
+    // Clicking close button invokes onClose
+    await user.click(screen.getByRole('button', { name: 'Pencereyi kapat' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('invokes onClose via Escape key and backdrop click when explicitly enabled', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    const { container } = render(
+      <Modal
+        open={true}
+        onClose={onClose}
+        title="Opsiyonel Kapatma"
+        closeOnBackdrop={true}
+        closeOnEscape={true}
+      >
+        <p>İçerik metni</p>
+      </Modal>
+    );
+
+    await user.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    const backdrop =
+      container.querySelector('.uxu-modal-backdrop') ??
+      document.body.querySelector('.uxu-modal-backdrop');
+    expect(backdrop).not.toBeNull();
+    await user.click(backdrop!);
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 });

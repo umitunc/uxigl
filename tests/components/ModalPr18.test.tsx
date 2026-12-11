@@ -35,9 +35,9 @@ describe('Modal Composite Component', () => {
     expect(screen.getByRole('button', { name: /Kaydet/i })).toBeDefined();
   });
 
-  it('should trigger onClose on close button and backdrop clicks', () => {
+  it('should trigger onClose on close button, and only on backdrop click when closeOnBackdrop is enabled', () => {
     const onClose = vi.fn();
-    const { container } = render(
+    const { rerender } = render(
       <Modal open={true} onClose={onClose} title="Diyalog">
         <p>İçerik</p>
       </Modal>
@@ -48,9 +48,18 @@ describe('Modal Composite Component', () => {
     fireEvent.click(closeBtn);
     expect(onClose).toHaveBeenCalledTimes(1);
 
-    // Backdrop overlay
+    // Backdrop overlay does not close by default
     const backdrop = document.querySelector('.uxu-modal-backdrop') as HTMLElement;
     fireEvent.click(backdrop);
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    // Backdrop overlay closes when closeOnBackdrop is true
+    rerender(
+      <Modal open={true} onClose={onClose} title="Diyalog" closeOnBackdrop={true}>
+        <p>İçerik</p>
+      </Modal>
+    );
+    fireEvent.click(document.querySelector('.uxu-modal-backdrop') as HTMLElement);
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
@@ -66,16 +75,24 @@ describe('Modal Composite Component', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('should trigger onClose on Escape key', () => {
+  it('should only trigger onClose on Escape key when closeOnEscape is enabled', () => {
     const onClose = vi.fn();
-    render(
+    const { rerender } = render(
       <Modal open={true} onClose={onClose} title="ESC Test">
         <p>İçerik</p>
       </Modal>
     );
 
     fireEvent.keyDown(window, { key: 'Escape' });
-    expect(onClose).toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+
+    rerender(
+      <Modal open={true} onClose={onClose} title="ESC Test" closeOnEscape={true}>
+        <p>İçerik</p>
+      </Modal>
+    );
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it('should manage document body overflow on mount and unmount', () => {
