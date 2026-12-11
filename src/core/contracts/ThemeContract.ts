@@ -141,6 +141,8 @@ export interface ThemePreferences {
   /** Per-user persisted sidebar active indicator glow color */
   sidebarAccent?: string;
   glassIntensity: number; // 0 to 100
+  /** Optional optical Liquid Glass surface mode (strictly opt-in, OFF by default) */
+  liquidGlass?: boolean;
   reducedMotion: boolean;
   /** WebGL shader is strictly OPTIONAL and OFF by default to save system resources */
   webglEnabled: boolean;
@@ -198,6 +200,7 @@ export interface ThemeContextContract {
   setIconFilled: (filled: boolean) => void;
   setIconWeight: (weight: number) => void;
   setGlassIntensity: (intensity: number) => void;
+  setLiquidGlass: (enabled: boolean) => void;
   setSidebarWidth: (width: number) => void;
   setSidebarStackedWidth: (width: number) => void;
   setSidebarVariant: (variant: SidebarLayoutVariant) => void;

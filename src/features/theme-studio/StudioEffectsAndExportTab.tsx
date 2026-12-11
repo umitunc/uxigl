@@ -1,4 +1,4 @@
-﻿import { useState } from 'react';
+import { useState } from 'react';
 import { Check, Code2, Copy, RotateCcw, Sparkles } from 'lucide-react';
 import { SegmentedControl } from '../../components/composites';
 import { Badge, Button, Slider } from '../../components/primitives';
@@ -15,6 +15,7 @@ export function StudioEffectsAndExportTab({ theme }: { theme: ThemeContextContra
     preferences,
     resolvedMode,
     setGlassIntensity,
+    setLiquidGlass,
     setWebglEnabled,
     setWebglPreset,
     setWebglIntensity,
@@ -42,6 +43,16 @@ export function StudioEffectsAndExportTab({ theme }: { theme: ThemeContextContra
           step={5}
           valueSuffix="%"
           leadingIcon={<Sparkles size={15} />}
+        />
+      </div>
+
+      <div className="uxu-studio-section">
+        <Switch
+          label="Liquid Glass Yüzey Efekti"
+          description="Uyumlu kart, pencere ve panellere optik cam yansıması uygular (Reduced Motion'a duyarlı)"
+          value={Boolean(preferences.liquidGlass)}
+          onChange={setLiquidGlass}
+          size="sm"
         />
       </div>
 

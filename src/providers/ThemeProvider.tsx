@@ -62,6 +62,8 @@ export interface ThemeProviderProps {
   defaultRadius?: number;
   /** Shorthand alias for initialPreferences.workspaceShell */
   defaultShell?: WorkspaceShellPreset;
+  /** Shorthand alias for initialPreferences.liquidGlass */
+  defaultLiquidGlass?: boolean;
   /** Optional custom palettes registered by the host application */
   extraPalettes?: SeedPaletteDefinition[];
   /** Optional initial per-user storage scope key */
@@ -109,6 +111,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
   defaultPalette,
   defaultRadius,
   defaultShell,
+  defaultLiquidGlass,
   extraPalettes,
   initialUserScopeKey,
 }) => {
@@ -142,9 +145,10 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       ...(defaultPalette ? { seedPalette: resolveSafePaletteAlias(defaultPalette) } : {}),
       ...(typeof defaultRadius === 'number' ? { customRadiusPx: defaultRadius } : {}),
       ...(defaultShell ? { workspaceShell: defaultShell } : {}),
+      ...(typeof defaultLiquidGlass === 'boolean' ? { liquidGlass: defaultLiquidGlass } : {}),
       ...initialPreferences,
     }),
-    [defaultMode, defaultTheme, defaultPalette, defaultRadius, defaultShell, initialPreferences]
+    [defaultMode, defaultTheme, defaultPalette, defaultRadius, defaultShell, defaultLiquidGlass, initialPreferences]
   );
 
   const [preferences, setPreferences] = useState<ThemePreferences>(() => {
@@ -375,6 +379,13 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
     [updatePrefs]
   );
 
+  const setLiquidGlass = useCallback(
+    (liquidGlass: boolean) => {
+      updatePrefs((prev) => ({ ...prev, liquidGlass }));
+    },
+    [updatePrefs]
+  );
+
   const setSidebarWidth = useCallback(
     (sidebarWidth: number) => {
       updatePrefs((prev) => ({
@@ -526,6 +537,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       setIconFilled,
       setIconWeight,
       setGlassIntensity,
+      setLiquidGlass,
       setSidebarWidth,
       setSidebarStackedWidth,
       setSidebarVariant,
@@ -564,6 +576,7 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({
       setIconFilled,
       setIconWeight,
       setGlassIntensity,
+      setLiquidGlass,
       setSidebarWidth,
       setSidebarStackedWidth,
       setSidebarVariant,

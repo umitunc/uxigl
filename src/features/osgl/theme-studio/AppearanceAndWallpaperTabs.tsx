@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { Button, GoogleIcon, Input, Slider } from '../../../components/primitives';
+import { Button, GoogleIcon, Input, Slider, Switch } from '../../../components/primitives';
 import type { ThemeMode } from '../../../core/contracts/ThemeContract';
 import { WorkspaceShellGallery } from '../../theme-studio/WorkspaceShellGallery';
 import { OS_WALLPAPERS, type OSWallpaperId } from '../osglEngine';
@@ -128,6 +128,16 @@ export function AppearanceTab({
           max={100}
           value={preferences.glassIntensity}
           onChange={theme.setGlassIntensity}
+        />
+      </div>
+
+      <div>
+        <Switch
+          label="Liquid Glass Yüzey Efekti"
+          description="Kart, menü, dock ve pencerelerde optik cam yansıması ve ışık kırılması uygular"
+          value={Boolean(preferences.liquidGlass)}
+          onChange={theme.setLiquidGlass}
+          size="sm"
         />
       </div>
     </div>

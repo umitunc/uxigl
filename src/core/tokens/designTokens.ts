@@ -41,6 +41,7 @@ export const DEFAULT_THEME_PREFERENCES: ThemePreferences = {
   sidebarWidth: 256,
   sidebarStackedWidth: 108,
   glassIntensity: 82,
+  liquidGlass: false,
   reducedMotion: false,
   webglEnabled: false, // Strictly optional & disabled by default for zero idle GPU load
   webglPreset: 'aurora-borealis',

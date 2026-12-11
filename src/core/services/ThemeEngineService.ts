@@ -449,6 +449,10 @@ export class CssVariableThemeEngine implements IThemeEngine {
     root.setAttribute('data-border-contrast', prefs.borderContrast ?? 'standard');
     root.setAttribute('data-reduced-motion', String(prefs.reducedMotion));
     root.setAttribute('data-webgl', String(Boolean(prefs.webglEnabled)));
+    root.setAttribute(
+      'data-liquid-glass',
+      String(Boolean(prefs.liquidGlass && !prefs.reducedMotion))
+    );
     root.style.colorScheme = resolvedMode;
 
     // 1. Seed & Tonal Accent Tokens (Material You + Apple Vibrancy)

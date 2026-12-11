@@ -111,7 +111,8 @@ function areSnapshotsEqual(a: ThemeStudioDraftValues, b: ThemeStudioDraftValues)
     a.themePrefs.iconStyle === b.themePrefs.iconStyle &&
     a.themePrefs.iconFilled === b.themePrefs.iconFilled &&
     a.themePrefs.density === b.themePrefs.density &&
-    a.themePrefs.reducedMotion === b.themePrefs.reducedMotion
+    a.themePrefs.reducedMotion === b.themePrefs.reducedMotion &&
+    Boolean(a.themePrefs.liquidGlass) === Boolean(b.themePrefs.liquidGlass)
   );
 }
 
@@ -238,6 +239,9 @@ function applyThemePrefToProps<K extends keyof ThemePreferences>(
     case 'reducedMotion':
       theme.setReducedMotion(value as boolean);
       break;
+    case 'liquidGlass':
+      if (typeof value === 'boolean') theme.setLiquidGlass(value);
+      break;
   }
 }
 
@@ -310,6 +314,9 @@ function applySnapshotDiff(
   }
   if (nextTp.density !== prevTp.density) props.theme.setDensity(nextTp.density);
   if (nextTp.reducedMotion !== prevTp.reducedMotion) props.theme.setReducedMotion(nextTp.reducedMotion);
+  if (Boolean(nextTp.liquidGlass) !== Boolean(prevTp.liquidGlass)) {
+    props.theme.setLiquidGlass(Boolean(nextTp.liquidGlass));
+  }
 }
 
 export function useThemeStudioDraft(props: OSThemeStudioProps) {
@@ -373,6 +380,7 @@ export function useThemeStudioDraft(props: OSThemeStudioProps) {
       setIconStyle: (style) => updateThemePref('iconStyle', style),
       setIconFilled: (filled) => updateThemePref('iconFilled', filled),
       setGlassIntensity: (intensity) => updateThemePref('glassIntensity', intensity),
+      setLiquidGlass: (enabled) => updateThemePref('liquidGlass', enabled),
       setWorkspaceShell: (shell) => updateThemePref('workspaceShell', shell),
       setReducedMotion: (reduced) => updateThemePref('reducedMotion', reduced),
       resetPreferences: () => {
@@ -394,6 +402,7 @@ export function useThemeStudioDraft(props: OSThemeStudioProps) {
             iconFilled: false,
             density: 'comfortable',
             reducedMotion: false,
+            liquidGlass: false,
           },
         }));
         props.theme.resetPreferences();
@@ -436,6 +445,7 @@ export function useThemeStudioDraft(props: OSThemeStudioProps) {
               workspaceShell: 'auto',
               customRadiusPx: 12,
               glassIntensity: 84,
+              liquidGlass: false,
             },
           };
           break;
