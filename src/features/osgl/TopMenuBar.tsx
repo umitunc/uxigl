@@ -286,15 +286,6 @@ export function TopMenuBar({
             </button>
           )}
 
-          <button
-            type="button" onClick={onToggleMode}
-            title={isDark ? 'Aydınlık Moda Geç' : 'Karanlık Moda Geç'}
-            aria-label={isDark ? 'Aydınlık Moda Geç' : 'Karanlık Moda Geç'}
-            style={trayIconBtnStyle()}
-          >
-            {isDark ? <Sun size={15.5} /> : <Moon size={15.5} />}
-          </button>
-
           {!showMobileLayout && widgets.length > 0 && (
             <div style={{ position: 'relative' }}>
               <button
