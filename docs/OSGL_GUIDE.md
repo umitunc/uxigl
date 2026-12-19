@@ -190,3 +190,30 @@ export function App() {
 - **MobileLauncher & MobileActiveSheet:** Mobil ekranlarda arama çubuklu ana ekran, Dock ve tam ekran uygulama sayfası.
 - **İzole Kalıcılık Yardımcıları:** `loadOSGLState`, `saveOSGLState` (`uxu.osgl.state.v4.<scope>`) ve `loadOSGLWidgetData`, `saveOSGLWidgetData` (`uxu.osgl.widget.v2.<scope>.<widget>`).
 
+---
+
+## 6. Bağımsız WebGL Aurora Arka Planı (`OSAuroraCanvas`)
+
+**[TR]** `OSWorkspaceShell` kullanmadan herhangi bir hero, vitrin veya tam ekran konteynere OSGL WebGL Aurora arka planını eklemek için `OSAuroraCanvas` bileşenini kullanabilirsiniz. `ThemeProvider` içindeyken `resolvedMode` değerini tek kaynak olarak izler; görünüm dışındayken (`IntersectionObserver`) veya `prefers-reduced-motion: reduce` aktifken GPU döngüsünü otomatik duraklatır.  
+**[EN]** Use `OSAuroraCanvas` to mount the official OSGL WebGL Aurora backdrop inside any hero or full-bleed container without `OSWorkspaceShell`. It follows `ThemeProvider.resolvedMode` as its single source of truth and automatically pauses rendering when offscreen (`IntersectionObserver`) or when `prefers-reduced-motion: reduce` is enabled.
+
+```tsx
+import { OSAuroraCanvas } from 'truncgil-uxigl';
+
+export function HeroBackdrop() {
+  return (
+    <section className="relative min-h-[420px] overflow-hidden">
+      <OSAuroraCanvas lightWallpaper="bigsur" darkWallpaper="midnight" veil />
+      <div className="relative z-10 p-8">Hero Content</div>
+    </section>
+  );
+}
+```
+
+| Prop | Type | Default | Description (TR / EN) |
+| :--- | :--- | :--- | :--- |
+| `lightWallpaper` | `OSWallpaperId` | `'bigsur'` | **TR:** Aydınlık modda kullanılan WebGL paleti.<br>**EN:** WebGL wallpaper preset used in Light mode. |
+| `darkWallpaper` | `OSWallpaperId` | `'midnight'` | **TR:** Karanlık modda kullanılan WebGL paleti.<br>**EN:** WebGL wallpaper preset used in Dark mode. |
+| `veil` | `boolean` | `true` | **TR:** WCAG metin okunabilirliği için aurora üzerine yarı saydam kontrast tülü ekler.<br>**EN:** Renders a subtle translucent contrast veil over the aurora for WCAG legibility. |
+| `className` | `string` | `''` | **TR:** Dış kapsayıcıya eklenen özel CSS sınıfları.<br>**EN:** Extra CSS classes applied to the outer container. |
+

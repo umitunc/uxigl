@@ -1,4 +1,5 @@
 export * from './osglEngine';
+export { OSAuroraCanvas, type OSAuroraCanvasProps } from './OSAuroraCanvas';
 export * from './types';
 export * from './widgetCustomization';
 export * from './desktopGridUtils';

@@ -46,6 +46,8 @@ const TRAVEL_H = 0.35
 const HOLD = 100
 /** The click that chooses comes right after the press is let go: this long (ms) without one, and the glass that appeared goes out. */
 const GRACE = 80
+/** Minimum WCAG contrast ratio required for label ink rendered beneath the clear traveling lens. */
+const MIN_LENS_INK_CONTRAST = 2.2
 
 /** An option's centre and size; `r` = its corner radius in px, null for a pill. */
 type Box = { x: number; y: number; w: number; h: number; r: number | null }
@@ -198,6 +200,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
     let color: Rgb = [0, 0, 0]
     let surface: Rgb = [1, 1, 1]
     let selectedColor = 'white'
+    let fallbackTrackInk = 'rgb(64, 64, 64)'
     /** The track the options sit on, as the clear lens shows it. */
     let track: Rgb = [1, 1, 1]
     const luminance = (c: readonly number[]) => {
@@ -212,8 +215,15 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)
     }
     // Beneath the clear lens a label takes the selected colour too, so the colour changes at the
-    // lens's edge. Not where the label would be lost on the track: there it keeps its own.
-    const through = (own: string) => (reads(selectedColor) >= reads(own) ? selectedColor : own)
+    // lens's edge. Not where the label would be lost on the track: there it keeps its own (or
+    // the unselected track ink when the newly selected label is white-on-light before traveling).
+    const through = (own: string) => {
+      const ownReads = reads(own)
+      const selReads = reads(selectedColor)
+      if (selReads >= ownReads && selReads >= MIN_LENS_INK_CONTRAST) return selectedColor
+      if (ownReads >= MIN_LENS_INK_CONTRAST) return own
+      return reads(fallbackTrackInk) > ownReads ? fallbackTrackInk : own
+    }
     const mx: Spring = { x: 0, v: 0 }
     const my: Spring = { x: 0, v: 0 }
     const mw: Spring = { x: 0, v: 0 }
@@ -430,6 +440,8 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
         if (!active || 'glassMoving' in root.dataset) return
         root.dataset.glassMoving = ''
         root.dataset.glassTraveling = ''
+        view.dirty = true
+        engine.wake()
       },
       lost: () => {
         clearTimeout(holdTimer)
@@ -448,7 +460,14 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       const a = root.getBoundingClientRect()
       const b = el.getBoundingClientRect()
       if (b.width < 2 || b.height < 2) return null
+      const hadGlassReady = 'glassReady' in hl.dataset
+      if (hadGlassReady) delete hl.dataset.glassReady
       const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
+      if (hadGlassReady) {
+        hl.dataset.glassReady = ''
+        // Force a style flush so restoring data-glass-ready takes effect before WebGL paints.
+        void getComputedStyle(hl).backgroundColor
+      }
       color = [c[0], c[1], c[2]]
       const s = engine.resolveColor(surfaceColorOf(root.parentElement))
       surface = [s[0], s[1], s[2]]
@@ -456,6 +475,12 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       track = [lerp(s[0], t[0], t[3]), lerp(s[1], t[1], t[3]), lerp(s[2], t[2], t[3])]
       const st = getComputedStyle(el)
       if (!active) selectedColor = st.color
+      for (const opt of root.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')) {
+        if (opt !== el) {
+          fallbackTrackInk = getComputedStyle(opt).color
+          break
+        }
+      }
       // The corners the highlight shows: its own, or its option's when the option clips it.
       let r = cornerOf(hl, b.width, b.height)
       if (st.overflowX !== 'visible' || st.overflowY !== 'visible') r = Math.max(r, cornerOf(el, b.width, b.height))

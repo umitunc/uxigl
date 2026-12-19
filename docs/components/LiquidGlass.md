@@ -72,10 +72,41 @@ export function LiquidGlassExample() {
 | Export | TR / EN Rol / Role |
 | :--- | :--- |
 | `GlassLayer` / `GlassStyles` / `GlassSwap` / `GlassReveal` | `[data-glass-host]` içine ilk çocuk olarak yerleştirilen WebGL2 kırılma katmanı ve görünürlük yardımcıları / Self-closing WebGL2 refraction layer (placed as first child of `[data-glass-host]`) and reveal helpers |
-| `GlassButton` / `GlassActionButton` / `GlassButtonGroup` | Basınçla şişen buton, eriyen ok eylem butonu ve ortak cam buton grubu / Swelling press button, droplet action button, and shared-body button group |
+| `GlassButton` / `GlassActionButton` / `GlassButtonGroup` / `GlassExpandButton` | Basınçla şişen buton, eriyen ok eylem butonu, ortak cam buton grubu ve hover/focus ile açılan dairesel etiket butonu / Swelling press button, droplet action button, shared-body button group, and circular expanding label button |
 | `GlassTabs` / `GlassLens` | Büyüteç mercekli sekme çubuğu ve özel sekme kapsayıcıları için mercek / Travelling-lens tabs and standalone lens building block |
-| `GlassCard` / `GlassBadge` / `GlassCounter` | Kırılma kenarlı kart, kayan metinli cam rozet ve tamburlu sayı sayacı / Refracting card, flowing marquee badge, and rolling drum counter |
+| `GlassCard` / `GlassBadge` / `GlassCounter` | Kırılma kenarlı kart, kayan metinli cam rozet (`size: 'sm' \| 'md'`) ve tamburlu sayı sayacı / Refracting card, flowing marquee badge (`size: 'sm' \| 'md'`), and rolling drum counter |
+| `GlassInput` / `GlassSelect` / `GlassDateReel` | Damla temizleme düğmeli cam giriş alanı (`height`), morfolojik cam seçim kutusu (`align: 'start' \| 'center'`) ve 3B tamburlu tarih/saat seçici / Droplet-clear glass input (`height`), morphing glass select (`align: 'start' \| 'center'`), and 3D drum date/time reel |
 | `GlassSlideToConfirm` / `GlassPopup*` (`Anchor`, `Surface`, `Text`, `useGlassPopup`) | Sürükle-onayla kontrolü ve morfolojik cam açılır menü yapı taşları / Drag-to-confirm slider and morphing glass popup primitives |
+
+### `GlassExpandButton`
+
+```tsx
+import { GlassExpandButton } from 'truncgil-uxigl';
+
+<GlassExpandButton
+  label="Geri Dön"
+  tone="ink"
+  size="md"
+  onClick={() => history.back()}
+/>
+```
+
+| Prop | Type | Default | TR / EN Açıklama / Description |
+| :--- | :--- | :--- | :--- |
+| `label` *(required)* | `string` | — | Hover veya klavye odağında yatay olarak açılan etiket / Label revealed horizontally on hover or keyboard focus |
+| `icon` | `ReactNode` | Sol ok SVG | Durgun dairesel gövdede gösterilen ikon / Leading icon rendered inside the resting circle |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Buton boyutu (`md` 44px halka içinde kompakt 36px tıklama alanı sunar) / Pill size (`md` uses compact 36px inner circle) |
+| `tone` | `'ink' \| 'glass'` | `'ink'` | Yüksek kontrastlı mürekkep (`ink`) veya şeffaf buzlu cam (`glass`) yüzey / High-contrast ink pill or clear frosted glass |
+| `tempo` | `GlassTempo` | `'quick'` | Açılma geçiş temposu / Reveal transition tempo |
+| `className` / `buttonClassName` | `string` | `''` | Dış grup ve iç `<button>` için ek sınıflar / Extra classes for outer group and inner `<button>` |
+
+### Additional Control Props (`GlassSelect`, `GlassBadge`, `GlassInput`)
+
+| Component & Prop | Type | Default | TR / EN Açıklama / Description |
+| :--- | :--- | :--- | :--- |
+| `GlassSelect.align` | `'start' \| 'center'` | `'start'` | Tetikleyici kapsül içindeki değer metni hizalaması (`'center'` dengeli ortalı görünüm sunar) / Trigger pill value alignment (`'center'` balances label with a leading spacer) |
+| `GlassBadge.size` | `'sm' \| 'md'` | `'sm'` | `'sm'` kompakt köşe damlası, `'md'` daha geniş okunabilir fiyat/durum kapsülü (`tabular-nums`) / `'sm'` compact corner drop, `'md'` wider status/price capsule (`tabular-nums`) |
+| `GlassInput.height` | `number` | `size` height | Piksel cinsinden özel kapsül yüksekliği (damla çapı orantılı ölçeklenir; sonlu olmayan veya `<= 0` değerlerde `size` yüksekliğine düşer) / Explicit pill height in px (scales droplet diameter; non-finite or `<= 0` falls back to `size`) |
 
 ## Erişilebilirlik & Notlar / Accessibility & Notes
 

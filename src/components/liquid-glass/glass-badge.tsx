@@ -19,6 +19,8 @@ import { drawAround, drawDom } from './dom-snapshot'
 import { GlassStyles } from './glass-layer'
 import { getGlassEngine, rgbCss, surfaceColorOf, type GlassView, type Rgb } from './engine'
 
+export type GlassBadgeSize = 'sm' | 'md'
+
 export type GlassBadgeProps = {
   children: string
   /** Separator colour (CSS). Default: the text colour. */
@@ -27,6 +29,8 @@ export type GlassBadgeProps = {
   speed?: number
   /** Opacity of the tint over the backdrop (0–1). */
   tint?: number
+  /** `'sm'` (default, compact corner drop) or `'md'` (wider readable price/status capsule). */
+  size?: GlassBadgeSize
   className?: string
 }
 
@@ -34,8 +38,12 @@ const OPTION_UNITS = 80
 const OPTICS = (OPTION_UNITS * 1.35) / 120
 const HOVER_SPEED = 3.5
 const HOVER_ACCEL = 1.6
+const BADGE_SIZE_CLASS: Record<GlassBadgeSize, string> = {
+  sm: 'h-[22px] w-16 text-xs',
+  md: 'h-[34px] w-[144px] text-[13px] tabular-nums',
+}
 
-export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, className = '' }: GlassBadgeProps) {
+export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, size = 'sm', className = '' }: GlassBadgeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
@@ -165,11 +173,12 @@ export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, class
                 back.fillText(children, w / 2, mid)
                 return
               }
-              const tw = back.measureText(children).width + 12
+              const gap = size === 'md' ? 20 : 12
+              const tw = back.measureText(children).width + gap
               back.textAlign = 'left'
               for (let x = -((offset % 1) * tw) - tw; x < w + tw; x += tw) {
                 back.fillStyle = ink
-                back.fillText(children, x + 6, mid)
+                back.fillText(children, x + gap / 2, mid)
                 back.fillStyle = dot
                 back.fillRect(x - 2, h / 2 - 1.5, 4, 4)
               }
@@ -240,12 +249,12 @@ export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, class
       parent?.removeEventListener('pointerleave', leave)
       delete host.dataset.glassReady
     }
-  }, [children, dotColor, speed, tint])
+  }, [children, dotColor, speed, tint, size])
 
   return (
     <span
       data-glass-host=""
-      className={`pointer-events-none inline-flex h-[22px] w-16 items-center overflow-visible rounded-full bg-[#3291FF] text-xs leading-none font-semibold tracking-[-0.01em] [:where(&)]:text-white ${className}`}
+      className={`pointer-events-none inline-flex ${BADGE_SIZE_CLASS[size]} items-center overflow-visible rounded-full bg-[#3291FF] leading-none font-semibold tracking-[-0.01em] [:where(&)]:text-white ${className}`}
     >
       <GlassStyles />
       <canvas

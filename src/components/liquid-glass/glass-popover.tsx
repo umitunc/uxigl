@@ -123,7 +123,7 @@ export function GlassPopoverContent({ children, className = '', over = 'center',
       {popup && <GlassPopupSurface popup={popup} />}
       {/* A group or a menu of your own inside the popover is not this popover's anchor. */}
       <GlassPopupContext.Provider value={null}>
-        <div data-glass-list="" className="flex max-h-[min(72vh,560px)] flex-col gap-3 overflow-y-auto">
+        <div data-glass-list="" className="flex max-h-[min(72vh,560px)] flex-col gap-3 overflow-x-hidden overflow-y-auto">
           {children}
         </div>
       </GlassPopupContext.Provider>
