@@ -26,36 +26,36 @@ const SIDEBAR_VARIANTS: Array<{
   {
     id: 'standard',
     label: 'Standard',
-    descTr: 'Klasik ikon + etiketli sabit sol menü (masaüstü varsayılanı).',
-    descEn: 'Classic icon + label fixed sidebar (desktop default).',
+    descTr: 'İkon + etiketli sabit sol menü.',
+    descEn: 'Fixed sidebar with icons and labels.',
     widthLabel: '256px',
   },
   {
     id: 'mini-rail',
     label: 'Mini Rail',
-    descTr: 'Yüksek içerik alanı için yalnızca ikonlardan oluşan dar ray.',
-    descEn: 'Compact icon-only rail maximizing content canvas width.',
+    descTr: 'Geniş içerik alanı için dar ikon rayı.',
+    descEn: 'Compact icon-only rail for wide canvases.',
     widthLabel: '72px',
   },
   {
     id: 'dual-column',
     label: 'Dual Column',
-    descTr: 'Sol modül rayı + sağ alt kategori listesi içeren iki kademeli menü.',
-    descEn: 'Two-tier navigation with module rail and nested category panel.',
+    descTr: 'Modül rayı + alt kategori paneli.',
+    descEn: 'Module rail plus nested category panel.',
     widthLabel: '64px + 220px',
   },
   {
     id: 'drawer',
     label: 'Drawer',
-    descTr: 'Mobil ve tablet görünümünde kayarak açılan katmanlı çekmece.',
-    descEn: 'Overlay slide-over drawer designed for tablet and mobile viewports.',
+    descTr: 'Mobil/tablet için kayan çekmece.',
+    descEn: 'Slide-over drawer for mobile and tablet.',
     widthLabel: 'Overlay 280px',
   },
   {
     id: 'stacked-vertical',
     label: 'Stacked',
-    descTr: 'Üst üste ikon ve kısa etiket gösteren kompakt dikey gezinme.',
-    descEn: 'Vertical icon-above-label navigation for dense tool workspaces.',
+    descTr: 'Üst üste ikon ve kısa etiketli ray.',
+    descEn: 'Stacked icon-above-label compact rail.',
     widthLabel: '92px',
   },
 ];
@@ -72,15 +72,11 @@ export const LayoutShellSection: React.FC<LayoutShellSectionProps> = ({
       <Card
         id="doc-sec-grid-classes"
         variant="glass"
-        title={
-          isTR
-            ? 'CSS Yerleşim & Dikey Akış Sınıfları'
-            : 'CSS Layout & Vertical Flow Classes'
-        }
+        title={isTR ? 'CSS Yerleşim Sınıfları' : 'CSS Layout Utilities'}
         subtitle={
           isTR
-            ? 'Duyarlı ve tek sütunlu yerleşimler için yerleşik CSS sınıfları'
-            : 'Built-in CSS utility classes for responsive single-column layouts'
+            ? 'Tek sütunlu dikey akış ve iskelet sınıfları.'
+            : 'Single-column vertical flow and shell helpers.'
         }
         headerIcon={<Layout size={19} aria-hidden="true" />}
       >
@@ -88,26 +84,26 @@ export const LayoutShellSection: React.FC<LayoutShellSectionProps> = ({
           <table className="uxu-props-table">
             <thead>
               <tr>
-                <th>{isTR ? 'CSS Sınıfı' : 'CSS Class'}</th>
+                <th>{isTR ? 'Sınıf' : 'Class'}</th>
                 <th>{isTR ? 'Davranış' : 'Behavior'}</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><code className="uxu-prop-name">.uxu-app-frame</code></td>
-                <td>{isTR ? 'Sidebar + TopHeader + Viewport tam ekran iskeleti.' : 'Full-screen shell with Sidebar + TopHeader + Viewport.'}</td>
+                <td>{isTR ? 'Sidebar + TopHeader + Viewport iskeleti.' : 'Sidebar + TopHeader + Viewport frame.'}</td>
               </tr>
               <tr>
                 <td><code className="uxu-prop-name">.uxu-stack-md</code></td>
-                <td>{isTR ? 'Dikey bileşenler arasında 14px boşluk.' : '14px vertical stack spacing.'}</td>
+                <td>{isTR ? '14px dikey boşluklu akış.' : '14px vertical stack spacing.'}</td>
               </tr>
               <tr>
                 <td><code className="uxu-prop-name">.uxu-stack-sm</code></td>
-                <td>{isTR ? 'Kompakt dikey bileşenler arasında 8px boşluk.' : '8px compact vertical stack spacing.'}</td>
+                <td>{isTR ? '8px kompakt dikey akış.' : '8px compact vertical stack.'}</td>
               </tr>
               <tr>
                 <td><code className="uxu-prop-name">.uxu-stage-row</code></td>
-                <td>{isTR ? 'Buton ve rozetler için sarmalanan yatay satır.' : 'Wrapping flex row for buttons and badges.'}</td>
+                <td>{isTR ? 'Sarmalanan yatay buton/rozet satırı.' : 'Wrapping flex row for buttons and badges.'}</td>
               </tr>
             </tbody>
           </table>
@@ -117,16 +113,8 @@ export const LayoutShellSection: React.FC<LayoutShellSectionProps> = ({
       <Card
         id="doc-sec-sidebar-live"
         variant="glass"
-        title={
-          isTR
-            ? '5 Modlu <Sidebar /> Varyant Seçici'
-            : '5-Variant <Sidebar /> Preview'
-        }
-        subtitle={
-          isTR
-            ? 'standard • mini-rail • dual-column • drawer • stacked-vertical'
-            : 'standard • mini-rail • dual-column • drawer • stacked-vertical'
-        }
+        title={isTR ? '5 Modlu <Sidebar />' : '5-Mode <Sidebar />'}
+        subtitle="standard • mini-rail • dual-column • drawer • stacked-vertical"
         headerIcon={<PanelLeft size={19} aria-hidden="true" />}
       >
         <div className="uxu-stack-md">
@@ -169,15 +157,11 @@ export const LayoutShellSection: React.FC<LayoutShellSectionProps> = ({
       <Card
         id="doc-sec-sidebar-code"
         variant="tonal"
-        title={
-          isTR
-            ? '<Sidebar /> & <TopHeader /> Kurulum Kodu'
-            : '<Sidebar /> & <TopHeader /> Setup Code'
-        }
+        title={isTR ? 'Kabuk Kurulum Kodu' : 'Shell Setup Code'}
         subtitle={
           isTR
-            ? 'Üstteki varyantı `variant` prop’u ile uygulayın'
-            : 'Apply the selected mode via the `variant` prop'
+            ? 'Seçilen modu `variant` prop’u ile geçin.'
+            : 'Pass the chosen mode via the `variant` prop.'
         }
         headerIcon={<Code2 size={19} aria-hidden="true" />}
       >

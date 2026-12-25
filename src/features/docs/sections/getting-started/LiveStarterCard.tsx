@@ -20,46 +20,42 @@ export const LiveStarterCard: React.FC<LiveStarterCardProps> = ({ isTR }) => {
     <Card
       variant="glass"
       padding="md"
-      eyebrow={isTR ? 'ADIM 3 • CANLI İLK ÖRNEK' : 'STEP 3 • LIVE STARTER'}
-      title={
-        isTR
-          ? 'Canlı Başlangıç Örneği: Önce Dene, Sonra Kodu İncele'
-          : 'Live Quick Start: Try Live & Inspect Code'
-      }
+      eyebrow={isTR ? 'ADIM 3 • CANLI ÖRNEK' : 'STEP 3 • LIVE STARTER'}
+      title={isTR ? '3. İlk Bileşen Örneği' : '3. First Component'}
       subtitle={
         isTR
-          ? 'Üstteki interaktif kart, alttaki TSX kodunun birebir çalışan çıktısıdır'
-          : 'The interactive card above is the live output of the TSX code below'
+          ? 'Canlı önizleme ve karşılık gelen TSX kodu.'
+          : 'Interactive preview with its exact TSX snippet.'
       }
     >
       <div className="uxu-stack-md" id="doc-sec-live-starter">
         <Card
           variant="glass"
-          title="uxiGL Çalışma Alanına Bağlan"
-          subtitle="Liquid Glass Cam Yüzeyi × Dinamik Tonal Kontroller"
+          title={isTR ? 'Çalışma Alanına Bağlan' : 'Connect to Workspace'}
+          subtitle={isTR ? 'Liquid Glass × Dinamik Tonal' : 'Liquid Glass × Dynamic Tonal'}
           headerAction={
             <Badge tone="success" pulse>
-              Hazır
+              {isTR ? 'Hazır' : 'Ready'}
             </Badge>
           }
         >
           <div className="uxu-stack-md">
             <Input
-              label="Kurumsal E-Posta"
+              label={isTR ? 'Kurumsal E-Posta' : 'Work Email'}
               value={demoEmail}
               onChange={setDemoEmail}
-              leadingIcon={<Mail size={16} />}
+              leadingIcon={<Mail size={16} aria-hidden="true" />}
               clearable
             />
             <Input
-              label="Erişim Anahtarı"
+              label={isTR ? 'Erişim Anahtarı' : 'Access Key'}
               type="password"
               value={demoPass}
               onChange={setDemoPass}
-              leadingIcon={<Lock size={16} />}
+              leadingIcon={<Lock size={16} aria-hidden="true" />}
             />
             <Switch
-              label="Oturumu Açık Tut ve Tema Tercihlerini Eşitle"
+              label={isTR ? 'Oturumu açık tut' : 'Keep me signed in'}
               value={demoRemember}
               onChange={setDemoRemember}
               tone="primary"
@@ -67,7 +63,7 @@ export const LiveStarterCard: React.FC<LiveStarterCardProps> = ({ isTR }) => {
             <Button
               variant="filled"
               fullWidth
-              leadingIcon={<Sparkles size={16} />}
+              leadingIcon={<Sparkles size={16} aria-hidden="true" />}
               onClick={() =>
                 toast?.notify({
                   title: isTR ? 'Bağlantı Kuruldu' : 'Connected',
@@ -76,7 +72,7 @@ export const LiveStarterCard: React.FC<LiveStarterCardProps> = ({ isTR }) => {
                 })
               }
             >
-              {isTR ? 'Çalışma Alanını Başlat' : 'Launch Workspace'}
+              {isTR ? 'Başlat' : 'Launch'}
             </Button>
           </div>
         </Card>
@@ -89,4 +85,3 @@ export const LiveStarterCard: React.FC<LiveStarterCardProps> = ({ isTR }) => {
     </Card>
   );
 };
-

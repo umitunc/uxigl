@@ -7,24 +7,22 @@ export interface ShellScopingConfigCardProps {
   isTR: boolean;
 }
 
-const SHELL_CONFIG_SNIPPET_TR = `// 1) uxigl.config.json (CLI install/add ile otomatik oluşur)
+const SHELL_CONFIG_SNIPPET_TR = `// 1) uxigl.config.json (CLI install/add ile güncellenir)
 {
   "profile": "osgl",
   "availableShells": ["osgl", "flowgl"],
   "screens": ["flow-workspace"]
 }
 
-// 2) Uygulama kökünde config veya availableShells geçin
+// 2) Uygulama kökünde config veya availableShells verin
 import uxiglConfig from './uxigl.config.json';
 import { OSGLApp } from 'truncgil-uxigl/osgl';
 
 export function App() {
-  // Tema Ayarları -> Görünüm altında YALNIZCA bu 2 kabuk çıkar, 3.sü gizlenir
   return <OSGLApp config={uxiglConfig} apps={APPS} />;
 }
 
-// veya ThemeProvider ile doğrudan:
-// <ThemeProvider config={uxiglConfig}>...</ThemeProvider>
+// veya doğrudan ThemeProvider ile:
 // <ThemeProvider availableShells={['osgl', 'enterprisegl']}>...</ThemeProvider>`;
 
 const SHELL_CONFIG_SNIPPET_EN = `// 1) uxigl.config.json (auto-maintained by CLI install/add)
@@ -39,12 +37,10 @@ import uxiglConfig from './uxigl.config.json';
 import { OSGLApp } from 'truncgil-uxigl/osgl';
 
 export function App() {
-  // Theme Settings -> Appearance shows ONLY these 2 shells; a 3rd never appears
   return <OSGLApp config={uxiglConfig} apps={APPS} />;
 }
 
 // or directly on ThemeProvider:
-// <ThemeProvider config={uxiglConfig}>...</ThemeProvider>
 // <ThemeProvider availableShells={['osgl', 'enterprisegl']}>...</ThemeProvider>`;
 
 export const ShellScopingConfigCard: React.FC<ShellScopingConfigCardProps> = ({
@@ -54,20 +50,16 @@ export const ShellScopingConfigCard: React.FC<ShellScopingConfigCardProps> = ({
     id="doc-sec-shell-scoping"
     variant="glass"
     padding="md"
-    eyebrow={
-      isTR
-        ? 'UYGULAMA İÇİ KABUK KISITLAMA • uxigl.config.json'
-        : 'IN-APP SHELL SCOPING • uxigl.config.json'
-    }
+    eyebrow={isTR ? 'KABUK KISITLAMA' : 'SHELL SCOPING'}
     title={
       isTR
-        ? 'Tema Ayarlarında Yalnızca Projeye Eklenen Kabukları Gösterme'
-        : 'Show Only Project-Enabled Shells in Theme Settings'
+        ? 'Yalnızca Kurulu Kabukları Gösterme'
+        : 'Show Only Installed Shells'
     }
     subtitle={
       isTR
-        ? 'Canlı vitrinde tüm demolar listelenir; ancak kendi uygulamanızda 2 tema/kabuk ayarladıysanız Tema Ayarları → Görünüm ekranında 3.sü görünmez.'
-        : 'Showcase sites can display the full catalog, while your app strictly displays only the shells configured in uxigl.config.json or availableShells.'
+        ? 'Tema ayarlarında yalnızca uxigl.config.json içindeki kabukları listeler.'
+        : 'Restricts Theme Settings to shells declared in uxigl.config.json.'
     }
     headerIcon={<ShieldCheck size={19} aria-hidden="true" />}
   >
@@ -87,26 +79,26 @@ export const ShellScopingConfigCard: React.FC<ShellScopingConfigCardProps> = ({
               <td><code className="uxu-prop-name">availableShells</code></td>
               <td>
                 {isTR
-                  ? 'ThemeProvider veya OSGLApp prop’u — en yüksek öncelik; yalnızca verilen ID’ler listelenir.'
-                  : 'Explicit prop on ThemeProvider or OSGLApp — highest priority allowlist.'}
+                  ? 'ThemeProvider/OSGLApp prop’u — en yüksek öncelik.'
+                  : 'Explicit prop allowlist on ThemeProvider or OSGLApp.'}
               </td>
             </tr>
             <tr>
               <td><strong>2</strong></td>
-              <td><code className="uxu-prop-name">config.availableShells / shells</code></td>
+              <td><code className="uxu-prop-name">config.availableShells</code></td>
               <td>
                 {isTR
-                  ? 'uxigl.config.json içindeki açık kabuk listesi (ör. ["osgl", "flowgl"]).'
-                  : 'Explicit shell list inside uxigl.config.json (e.g. ["osgl", "flowgl"]).'}
+                  ? 'uxigl.config.json içindeki açık kabuk listesi.'
+                  : 'Explicit shell list inside uxigl.config.json.'}
               </td>
             </tr>
             <tr>
               <td><strong>3</strong></td>
-              <td><code className="uxu-prop-name">config.screens + modules</code></td>
+              <td><code className="uxu-prop-name">config.screens</code></td>
               <td>
                 {isTR
-                  ? 'npx truncgil-uxigl add screen:... ile projeye eklenen ekranlardan otomatik türetilir.'
-                  : 'Auto-derived from screens installed via npx truncgil-uxigl add screen:...'}
+                  ? 'CLI ile eklenen ekranlardan otomatik türetilir.'
+                  : 'Auto-derived from CLI-installed screens.'}
               </td>
             </tr>
             <tr>
@@ -114,8 +106,8 @@ export const ShellScopingConfigCard: React.FC<ShellScopingConfigCardProps> = ({
               <td><code className="uxu-prop-name">undefined</code></td>
               <td>
                 {isTR
-                  ? 'Hiçbiri verilmezse (vitrin/landing ve geriye dönük uyumluluk) tam katalog gösterilir.'
-                  : 'When omitted (showcase/landing & legacy apps), the full catalog is displayed.'}
+                  ? 'Verilmezse tüm katalog gösterilir.'
+                  : 'When omitted, the full catalog is shown.'}
               </td>
             </tr>
           </tbody>
@@ -123,7 +115,7 @@ export const ShellScopingConfigCard: React.FC<ShellScopingConfigCardProps> = ({
       </div>
 
       <DocsCodeBox
-        title={isTR ? 'uxigl.config.json + OSGLApp / ThemeProvider' : 'uxigl.config.json + OSGLApp / ThemeProvider'}
+        title="uxigl.config.json + OSGLApp"
         code={isTR ? SHELL_CONFIG_SNIPPET_TR : SHELL_CONFIG_SNIPPET_EN}
         isTR={isTR}
       />

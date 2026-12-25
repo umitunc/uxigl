@@ -17,20 +17,16 @@ export const InstallAndProviderCards: React.FC<InstallAndProviderCardsProps> = (
   <div className="uxu-stack-md" id="doc-sec-install">
     <Card
       variant="glass"
-      title={
-        isTR
-          ? 'Adım 1: Paket Kurulumu & CLI Başlatma'
-          : 'Step 1: Package Install & CLI Init'
-      }
+      title={isTR ? '1. Kurulum & CLI' : '1. Install & CLI'}
       subtitle={
         isTR
-          ? 'SheetGL, FileManGL ve tüm tema motoru tek pakette'
-          : 'SheetGL, FileManGL, and full theme engine in one package'
+          ? 'Tema motoru, SheetGL ve FileManGL tek pakette.'
+          : 'Theme engine, SheetGL, and FileManGL in one package.'
       }
-      headerIcon={<Terminal size={19} />}
+      headerIcon={<Terminal size={19} aria-hidden="true" />}
     >
       <DocsCodeBox
-        title="Terminal — npm / pnpm / yarn"
+        title="Terminal"
         code={INSTALL_SNIPPET}
         isTR={isTR}
       />
@@ -38,17 +34,13 @@ export const InstallAndProviderCards: React.FC<InstallAndProviderCardsProps> = (
 
     <Card
       variant="tonal"
-      title={
-        isTR
-          ? 'Adım 2: Provider Sarmalayıcı (main.tsx)'
-          : 'Step 2: Provider Wrapper (main.tsx)'
-      }
+      title={isTR ? '2. Provider Sarmalayıcı' : '2. Provider Wrapper'}
       subtitle={
         isTR
-          ? 'Tema ve 5 yönlü bildirim altyapısını etkinleştirin'
-          : 'Enable theme and 5-corner toast infrastructure'
+          ? 'Tema ve bildirim servislerini uygulama köküne ekleyin.'
+          : 'Wrap your app root with theme and toast providers.'
       }
-      headerIcon={<Code2 size={19} />}
+      headerIcon={<Code2 size={19} aria-hidden="true" />}
     >
       <DocsCodeBox
         title="src/main.tsx"
@@ -58,4 +50,3 @@ export const InstallAndProviderCards: React.FC<InstallAndProviderCardsProps> = (
     </Card>
   </div>
 );
-

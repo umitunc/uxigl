@@ -1,7 +1,7 @@
-import React, { useMemo } from 'react';
+import React, { useRef } from 'react';
 import { Command, ExternalLink, Menu, Moon, Palette, Sun } from 'lucide-react';
 import { UXILogo } from '../../../components/brand/UXILogo';
-import { SegmentedControl } from '../../../components/composites';
+import { QualityModeToggle } from '../../../components/composites';
 import { RouteService } from '../../../core/services/RouteService';
 import { useOptionalTheme } from '../../../providers/ThemeProvider';
 import { useDocsI18n, type DocsLocale } from '../i18n';
@@ -17,6 +17,7 @@ export interface AppleDocTopbarProps {
 }
 
 const GITHUB_URL = 'https://github.com/umitunc/uxigl';
+const LOCALES: readonly DocsLocale[] = ['tr', 'en'];
 
 export const AppleDocTopbar: React.FC<AppleDocTopbarProps> = ({
   standalone = false,
@@ -30,16 +31,9 @@ export const AppleDocTopbar: React.FC<AppleDocTopbarProps> = ({
   const theme = useOptionalTheme();
   const { t, isTR } = useDocsI18n();
   const resolvedMode = theme?.resolvedMode ?? 'dark';
+  const langBtnRefs = useRef<Partial<Record<DocsLocale, HTMLButtonElement | null>>>({});
   const version =
     typeof __UXIGL_VERSION__ !== 'undefined' ? __UXIGL_VERSION__ : '3.x';
-
-  const langOptions = useMemo(
-    () => [
-      { value: 'tr' as const, label: t('lang.trLabel') },
-      { value: 'en' as const, label: t('lang.enLabel') },
-    ],
-    [t]
-  );
 
   const handleLink = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -51,12 +45,17 @@ export const AppleDocTopbar: React.FC<AppleDocTopbarProps> = ({
     onNavigate(sectionId, subItemId);
   };
 
+  const handleLangKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    const idx = LOCALES.indexOf(locale);
+    const next = LOCALES[(idx + (e.key === 'ArrowRight' ? 1 : -1) + LOCALES.length) % LOCALES.length];
+    onLocaleChange(next);
+    langBtnRefs.current[next]?.focus();
+  };
+
   return (
-    <header
-      className={`uxu-apple-docs__topbar${
-        standalone ? '' : ' uxu-apple-docs__topbar--inline'
-      }`}
-    >
+    <header className={`uxu-apple-docs__topbar${standalone ? '' : ' uxu-apple-docs__topbar--inline'}`}>
       <div className="uxu-apple-docs__topbar-inner">
         <div className="uxu-apple-docs__topbar-left">
           <button
@@ -70,48 +69,24 @@ export const AppleDocTopbar: React.FC<AppleDocTopbarProps> = ({
 
           {standalone && (
             <>
-              <a
-                href="/"
-                className="uxu-apple-docs__brand"
-                onClick={(e) => handleLink(e, 'landing', 'home')}
-              >
+              <a href="/" className="uxu-apple-docs__brand" onClick={(e) => handleLink(e, 'landing', 'home')}>
                 <UXILogo size={24} />
                 <span>uxiGL</span>
                 <span className="uxu-apple-docs__brand-badge">Docs</span>
                 <span className="uxu-apple-docs__brand-ver">v{version}</span>
               </a>
 
-              <nav
-                className="uxu-apple-docs__top-links"
-                aria-label={isTR ? 'Hızlı bağlantılar' : 'Quick links'}
-              >
-                <a
-                  href="/"
-                  className="uxu-apple-docs__top-link"
-                  onClick={(e) => handleLink(e, 'landing', 'home')}
-                >
+              <nav className="uxu-apple-docs__top-links" aria-label={isTR ? 'Hızlı bağlantılar' : 'Quick links'}>
+                <a href="/" className="uxu-apple-docs__top-link" onClick={(e) => handleLink(e, 'landing', 'home')}>
                   {isTR ? 'Ana Sayfa' : 'Home'}
                 </a>
-                <a
-                  href="/dashboard/overview"
-                  className="uxu-apple-docs__top-link"
-                  onClick={(e) => handleLink(e, 'dashboard', 'overview')}
-                >
+                <a href="/dashboard/overview" className="uxu-apple-docs__top-link" onClick={(e) => handleLink(e, 'dashboard', 'overview')}>
                   Dashboard
                 </a>
-                <a
-                  href="/components/inputs/button"
-                  className="uxu-apple-docs__top-link"
-                  onClick={(e) => handleLink(e, 'components-inputs', 'button')}
-                >
-                  Playground
+                <a href="/components/inputs/button" className="uxu-apple-docs__top-link" onClick={(e) => handleLink(e, 'components-inputs', 'button')}>
+                  {isTR ? 'Bileşenler' : 'Components'}
                 </a>
-                <a
-                  href={GITHUB_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="uxu-apple-docs__top-link"
-                >
+                <a href={GITHUB_URL} target="_blank" rel="noreferrer" className="uxu-apple-docs__top-link">
                   GitHub
                   <ExternalLink size={12} aria-hidden="true" />
                 </a>
@@ -133,12 +108,37 @@ export const AppleDocTopbar: React.FC<AppleDocTopbarProps> = ({
             </button>
           )}
 
-          <SegmentedControl<DocsLocale>
-            size="sm"
+          <div
+            className="uxu-apple-docs__lang-switch"
+            role="tablist"
             aria-label={t('lang.switcherAriaLabel')}
-            value={locale}
-            onChange={onLocaleChange}
-            options={langOptions}
+            onKeyDown={handleLangKeyDown}
+          >
+            {LOCALES.map((code) => {
+              const active = locale === code;
+              return (
+                <button
+                  key={code}
+                  ref={(el) => {
+                    langBtnRefs.current[code] = el;
+                  }}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  tabIndex={active ? 0 : -1}
+                  className={`uxu-apple-docs__lang-btn${active ? ' is-active' : ''}`}
+                  onClick={() => onLocaleChange(code)}
+                >
+                  {code === 'tr' ? t('lang.trLabel') : t('lang.enLabel')}
+                </button>
+              );
+            })}
+          </div>
+
+          <QualityModeToggle
+            locale={locale}
+            className="uxu-apple-docs__quality-btn"
+            data-testid="docs-quality-toggle"
           />
 
           <button

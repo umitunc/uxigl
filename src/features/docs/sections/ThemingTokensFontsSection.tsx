@@ -35,13 +35,9 @@ export const ThemingTokensFontsSection: React.FC<ThemingTokensFontsSectionProps>
     <div className="uxu-stack-md">
       <Card
         variant="tonal"
-        title={
-          isTR
-            ? 'Aktif CSS Değişkenleri & useTheme() Kodu'
-            : 'Active CSS Variables & useTheme() Usage'
-        }
-        subtitle={`${isTR ? 'Aktif palet' : 'Active palette'}: ${activePalette.name} (${resolvedMode.toUpperCase()})`}
-        headerIcon={<Code2 size={19} />}
+        title={isTR ? 'Aktif CSS Tokenları' : 'Active CSS Tokens'}
+        subtitle={`${activePalette.name} (${resolvedMode.toUpperCase()})`}
+        headerIcon={<Code2 size={19} aria-hidden="true" />}
       >
         <div className="uxu-stack-md" id="doc-sec-theme-tokens">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -67,7 +63,7 @@ export const ThemingTokensFontsSection: React.FC<ThemingTokensFontsSectionProps>
           </div>
 
           <DocsCodeBox
-            title="ThemeSwitcherBar.tsx — useTheme()"
+            title="ThemeSwitcherBar.tsx"
             code={THEME_HOOK_SNIPPET}
             isTR={isTR}
           />
@@ -77,22 +73,18 @@ export const ThemingTokensFontsSection: React.FC<ThemingTokensFontsSectionProps>
       <Card
         variant="glass"
         padding="md"
-        eyebrow="TYPOGRAPHY & VARIABLE FONT ICONS"
-        title={
-          isTR
-            ? '8 Yazı Tipi Ailesi & Değişken Vektör İkonlar'
-            : '8 Font Presets & Variable Vector Icons'
-        }
+        eyebrow="TYPOGRAPHY & ICONS"
+        title={isTR ? '8 Font & Değişken İkonlar' : '8 Fonts & Variable Icons'}
         subtitle={
           isTR
-            ? 'Tüm Google Fonts ön ayarları ve GoogleIcon eksen (FILL, wght, Rounded/Outlined/Sharp) kontrolleri'
-            : 'All 8 font presets and GoogleIcon variable axes (FILL, wght, Rounded/Outlined/Sharp)'
+            ? 'Google Fonts ön ayarları ve ikon eksen kontrolleri.'
+            : 'Google Fonts presets and icon axis controls.'
         }
       >
         <div className="uxu-stack-md" id="doc-sec-fonts-icons">
           <div className="uxu-stack-sm">
             <div className="uxu-field__label">
-              {isTR ? '1. Yazı Tipi Ailesi Seçin:' : '1. Choose Font Family:'}
+              {isTR ? '1. Yazı Tipi:' : '1. Font Family:'}
             </div>
             {availableFontPresets.map((fp) => {
               const isSelected =
@@ -135,7 +127,7 @@ export const ThemingTokensFontsSection: React.FC<ThemingTokensFontsSectionProps>
 
           <div className="uxu-stack-md">
             <div className="uxu-field__label">
-              {isTR ? '2. Değişken Vektör İkon Kontrolleri:' : '2. Variable Vector Icon Controls:'}
+              {isTR ? '2. İkon Eksenleri:' : '2. Icon Axes:'}
             </div>
             <SegmentedControl<GoogleIconStyle>
               size="sm"
@@ -150,17 +142,17 @@ export const ThemingTokensFontsSection: React.FC<ThemingTokensFontsSectionProps>
             />
             <Switch
               size="sm"
-              label={isTR ? 'İkon İç Dolgusu (FILL: 1)' : 'Icon Fill (FILL: 1)'}
+              label={isTR ? 'İkon Dolgusu (FILL: 1)' : 'Icon Fill (FILL: 1)'}
               description={
                 isTR
-                  ? 'Değişken font ikonlarının FILL eksenini 0 ve 1 arasında değiştirir'
-                  : 'Toggles the FILL axis between 0 and 1'
+                  ? 'FILL eksenini 0 ↔ 1 arasında değiştirir.'
+                  : 'Toggles the FILL axis between 0 and 1.'
               }
               value={preferences.iconFilled ?? false}
               onChange={setIconFilled}
             />
             <Slider
-              label={isTR ? 'İkon Çizgi Kalınlığı (wght)' : 'Icon Weight (wght)'}
+              label={isTR ? 'Kalınlık (wght)' : 'Weight (wght)'}
               value={preferences.iconWeight ?? 400}
               min={200}
               max={700}

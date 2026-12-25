@@ -16,7 +16,7 @@ import type {
 } from './types';
 
 /**
- * Per-topic bilingual SEO metadata covering every real documentation route
+ * Per-topic bilingual SEO & GEO metadata for every documentation route
  * declared in `docsChapters.tsx` and `RouteService.ts`.
  */
 export const DOCS_SEO_MAP: Partial<Record<DocsTopicId, DocsSeoEntry>> = {
@@ -24,81 +24,81 @@ export const DOCS_SEO_MAP: Partial<Record<DocsTopicId, DocsSeoEntry>> = {
     titleTr: 'Kurulum & Başlangıç — uxiGL Dokümantasyon',
     titleEn: 'Setup & Quick Start — uxiGL Documentation',
     descriptionTr:
-      'truncgil-uxigl NPM kurulumu, ThemeProvider & ToastProvider yapılandırması, ilk bileşen örneği ve SOLID mimari katmanları.',
+      'truncgil-uxigl kurulumu, ThemeProvider ve ToastProvider ayarları, ilk bileşen örneği ve SOLID katman mimarisi.',
     descriptionEn:
-      'Install truncgil-uxigl via NPM, configure ThemeProvider & ToastProvider, build your first component, and explore SOLID architecture layers.',
+      'Install truncgil-uxigl via NPM, wrap with ThemeProvider and ToastProvider, and build your first React component.',
     keywords: ['uxigl', 'installation', 'quickstart', 'react', 'theme-provider'],
   },
   'form-controls': {
     titleTr: 'Form & Eylem Bileşenleri — uxiGL Dokümantasyon',
     titleEn: 'Form & Action Controls — uxiGL Documentation',
     descriptionTr:
-      'Button, Input, CurrencyInput, DateTimePicker, MultiSelect, FileUploadDropzone, Switch, Checkbox ve Slider Props API ve canlı örnekler.',
+      'Button, Input, CurrencyInput, DateTimePicker, MultiSelect, Switch, Checkbox ve Slider için Props API ve örnekler.',
     descriptionEn:
-      'Props API and live sandboxes for Button, Input, CurrencyInput, DateTimePicker, MultiSelect, FileUploadDropzone, Switch, Checkbox, and Slider.',
+      'Props API and live examples for Button, Input, CurrencyInput, DateTimePicker, MultiSelect, Switch, and Slider.',
     keywords: ['uxigl', 'form-controls', 'button', 'input', 'switch', 'slider'],
   },
   'surfaces-navigation': {
-    titleTr: 'Kart, Modal & Gezinme Bileşenleri — uxiGL Dokümantasyon',
+    titleTr: 'Kart, Modal & Gezinme — uxiGL Dokümantasyon',
     titleEn: 'Cards, Modals & Navigation — uxiGL Documentation',
     descriptionTr:
-      'Card, SegmentedControl, Tabs, Accordion, Stepper, Modal, Drawer, CommandPalette ve Liquid Glass yüzey bileşenleri rehberi.',
+      'Card, SegmentedControl, Tabs, Accordion, Stepper, Modal, Drawer ve CommandPalette bileşen rehberi.',
     descriptionEn:
-      'Guide to Card, SegmentedControl, Tabs, Accordion, Stepper, Modal, Drawer, CommandPalette, and Liquid Glass surface components.',
+      'Guide to Card, SegmentedControl, Tabs, Accordion, Stepper, Modal, Drawer, and CommandPalette components.',
     keywords: ['uxigl', 'modal', 'drawer', 'tabs', 'accordion', 'command-palette'],
   },
   'data-feedback-webgl': {
-    titleTr: 'Veri, Geri Bildirim, SheetGL & FileManGL — uxiGL Dokümantasyon',
-    titleEn: 'Data, Feedback, SheetGL & FileManGL — uxiGL Documentation',
+    titleTr: 'Veri, SheetGL & FileManGL — uxiGL Dokümantasyon',
+    titleEn: 'Data, SheetGL & FileManGL — uxiGL Documentation',
     descriptionTr:
-      'Badge, StatCard, DataTable, SheetGL WebGL DataGrid, FileManGL VFS Explorer, Calendar, Messenger ve WebGLAuroraCanvas rehberi.',
+      'Badge, StatCard, DataTable, SheetGL WebGL DataGrid, FileManGL VFS, Calendar, Messenger ve Aurora WebGL rehberi.',
     descriptionEn:
-      'Documentation for Badge, StatCard, DataTable, SheetGL WebGL DataGrid, FileManGL VFS Explorer, Calendar, Messenger, and WebGLAuroraCanvas.',
+      'Guide for Badge, StatCard, DataTable, SheetGL WebGL DataGrid, FileManGL VFS, Calendar, Messenger, and Aurora WebGL.',
     keywords: ['uxigl', 'sheetgl', 'filemangl', 'datatable', 'webgl', 'analytics'],
   },
   'layout-shell': {
-    titleTr: 'Kenar Çubuğu & Sayfa Yerleşimi — uxiGL Dokümantasyon',
+    titleTr: 'Kenar Çubuğu & Yerleşim — uxiGL Dokümantasyon',
     titleEn: 'Sidebar & Page Layout — uxiGL Documentation',
     descriptionTr:
-      '5 farklı Sidebar modu (Stacked, Standard, Mini-Rail, Dual-Column, Drawer), TopHeader ve 8pt duyarlı ızgara sınıfları.',
+      '5 Sidebar modu (Standard, Mini-Rail, Dual-Column, Drawer, Stacked), TopHeader ve CSS yerleşim sınıfları.',
     descriptionEn:
-      '5 Sidebar navigation modes (Stacked, Standard, Mini-Rail, Dual-Column, Drawer), TopHeader bar, and 8pt responsive grid classes.',
+      '5 Sidebar modes (Standard, Mini-Rail, Dual-Column, Drawer, Stacked), TopHeader, and responsive CSS utilities.',
     keywords: ['uxigl', 'sidebar', 'layout', 'topheader', 'responsive-grid'],
   },
   'page-templates': {
-    titleTr: 'Hazır Sayfa & Uygulama Şablonları — uxiGL Dokümantasyon',
-    titleEn: 'Page & Full App Templates — uxiGL Documentation',
+    titleTr: 'Sayfa & Uygulama Şablonları — uxiGL Dokümantasyon',
+    titleEn: 'Page & App Templates — uxiGL Documentation',
     descriptionTr:
-      'Login, 2FA Register, Pricing, Profile, e-Invoice, Kanban, Status ve Settings dahil 8 hazır kurumsal sayfa ve 6 tam uygulama şablonu.',
+      'Login, 2FA, Pricing, Profile, Invoice, Kanban, Status ve Settings dahil 8 sayfa ve 6 tam uygulama şablonu.',
     descriptionEn:
-      '8 ready-made enterprise page templates (Login, 2FA Register, Pricing, Profile, Invoice, Kanban, Status, Settings) and 6 full app templates.',
+      '8 enterprise page templates (Login, 2FA, Pricing, Profile, Invoice, Kanban, Status, Settings) and 6 full app shells.',
     keywords: ['uxigl', 'page-templates', 'kanban', 'pricing', 'invoice', 'login'],
   },
   'theming-tokens': {
-    titleTr: 'Tasarım Türleri, Tema & CSS Tokenları — uxiGL Dokümantasyon',
-    titleEn: 'Design Types, Theming & CSS Tokens — uxiGL Documentation',
+    titleTr: 'Tasarım Türleri & Tema Tokenları — uxiGL Dokümantasyon',
+    titleEn: 'Design Types & Theming Tokens — uxiGL Documentation',
     descriptionTr:
-      'Liquid Glass, Dynamic Tonal, Hybrid Fusion tasarım türleri, 6 seed renk paleti, canlı radius motoru, font ölçeği ve --uxu-* CSS değişkenleri.',
+      'Liquid Glass, Dynamic Tonal, 6 renk paleti, 8 font ön ayarı, değişken ikonlar ve --uxu-* CSS değişkenleri.',
     descriptionEn:
-      'Liquid Glass, Dynamic Tonal, and Hybrid Fusion design types, 6 seed palettes, live radius engine, typography scaling, and --uxu-* CSS tokens.',
+      'Liquid Glass, Dynamic Tonal, 6 palettes, 8 font presets, variable icons, and live --uxu-* CSS tokens.',
     keywords: ['uxigl', 'theming', 'css-tokens', 'liquid-glass', 'design-tokens'],
   },
   'cli-shortcuts': {
-    titleTr: 'Bildirimler, Kısayollar & Servisler — uxiGL Dokümantasyon',
-    titleEn: 'Notifications, Shortcuts & Services — uxiGL Documentation',
+    titleTr: 'Bildirimler, Kısayollar & CLI — uxiGL Dokümantasyon',
+    titleEn: 'Notifications, Shortcuts & CLI — uxiGL Documentation',
     descriptionTr:
-      '5 yönlü useToast bildirim motoru, useKeyboardShortcut (⌘K), RouteService HTML5 yönlendirme, CLI komutları ve tam bileşen dizini.',
+      '5 yönlü useToast motoru, useKeyboardShortcut (⌘K), seçici UI Registry CLI komutları ve çekirdek servisler.',
     descriptionEn:
-      '5-corner useToast notifications, useKeyboardShortcut (⌘K), RouteService HTML5 routing, CLI commands, and full component directory.',
+      '5-corner useToast notifications, useKeyboardShortcut (⌘K), selective UI Registry CLI, and core services.',
     keywords: ['uxigl', 'toast', 'keyboard-shortcuts', 'route-service', 'cli'],
   },
   'osgl-workspace': {
-    titleTr: 'OSGL Masaüstü Çalışma Alanı Motoru — uxiGL Dokümantasyon',
-    titleEn: 'OSGL Desktop Workspace Engine — uxiGL Documentation',
+    titleTr: 'OSGL Masaüstü Motoru — uxiGL Dokümantasyon',
+    titleEn: 'OSGL Desktop Engine — uxiGL Documentation',
     descriptionTr:
-      'OSGLApp ve OSWorkspaceShell ile WASM pencere yöneticisi, klasörler, Dock, masaüstü widgetları, WebGL duvar kağıtları ve OS Tema Stüdyosu.',
+      'OSGLApp ve OSWorkspaceShell ile pencere yöneticisi, Dock, widgetlar, WebGL duvar kağıtları ve Tema Stüdyosu.',
     descriptionEn:
-      'Build desktop workspaces with OSGLApp & OSWorkspaceShell: WASM window manager, folders, Dock, desktop widgets, WebGL wallpapers, and Theme Studio.',
+      'Build desktop workspaces with OSGLApp: window manager, Dock, widgets, WebGL wallpapers, and Theme Studio.',
     keywords: ['uxigl', 'osgl', 'desktop-workspace', 'window-manager', 'dock', 'widgets'],
   },
 };
@@ -172,7 +172,7 @@ export function buildDocsJsonLd(seo: ResolvedDocsSeo): TechArticleJsonLd {
       name: UXIGL_BRAND_NAME,
       alternateName: 'truncgil-uxigl',
       description:
-        'Modular Liquid Glass and Dynamic Tonal React Design System with OSGL, SheetGL, and FileManGL.',
+        'Modular Liquid Glass React design system with OSGL desktop engine, SheetGL, and FileManGL.',
       url: UXIGL_SITE_URL,
       codeRepository: UXIGL_REPO_URL,
       programmingLanguage: ['TypeScript', 'React', 'CSS'],

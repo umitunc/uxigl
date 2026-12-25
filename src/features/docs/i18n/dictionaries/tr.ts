@@ -3,12 +3,10 @@ import type { DocsDictionary } from '../types';
 /** Turkish (`tr`) translation dictionary for the uxiGL documentation portal. */
 export const trDictionary = {
   // Docs portal chrome
-  'portal.eyebrow':
-    'UXIGL KAPSAMLI DOKÜMANTASYON PORTALI (TÜM BİLEŞENLER, TASARIM TÜRLERİ & TEMALAR)',
-  'portal.title':
-    'uxiGL Mimari, Bileşen, Tasarım Türü & Tema Dokümantasyonu',
+  'portal.eyebrow': 'UXIGL DOKÜMANTASYON',
+  'portal.title': 'uxiGL Tasarım Sistemi',
   'portal.subtitle':
-    '9 ana bölüm, 40+ bileşen ve motor rehberi, tasarım türleri, tema ayarları, Props API tabloları ve 8 hazır sayfa şablonu.',
+    '9 ana bölüm, 45+ bileşen rehberi, tema tokenları ve 8 hazır şablon.',
   'nav.searchPlaceholder': 'Bölüm veya bileşen ara...',
   'nav.searchAriaLabel': 'Dokümantasyon içinde ara',
   'nav.chaptersAriaLabel': 'Dokümantasyon bölümleri',
@@ -19,8 +17,8 @@ export const trDictionary = {
 
   // Language switcher labels & accessibility
   'lang.switcherAriaLabel': 'Dokümantasyon dili seçimi',
-  'lang.trLabel': '🇹🇷 TR',
-  'lang.enLabel': '🇬🇧 EN',
+  'lang.trLabel': 'TR',
+  'lang.enLabel': 'EN',
   'lang.switchToTr': 'Türkçe diline geç',
   'lang.switchToEn': 'İngilizce diline geç',
 
@@ -35,8 +33,8 @@ export const trDictionary = {
 
   // Base SEO copy
   'seo.siteName': 'uxiGL Tasarım Sistemi',
-  'seo.defaultTitle': 'uxiGL — Liquid Glass & Dinamik Tonal React Tasarım Sistemi',
+  'seo.defaultTitle': 'uxiGL — Liquid Glass React Tasarım Sistemi',
   'seo.defaultDescription':
-    'React için modüler Liquid Glass ve Dinamik Tonal tasarım sistemi: OSGL masaüstü motoru, SheetGL, FileManGL ve 40+ erişilebilir bileşen.',
+    'React için modüler Liquid Glass tasarım sistemi: OSGL, SheetGL, FileManGL ve 45+ erişilebilir bileşen.',
   'seo.docsTitleSuffix': 'uxiGL Dokümantasyon',
 } satisfies DocsDictionary;
