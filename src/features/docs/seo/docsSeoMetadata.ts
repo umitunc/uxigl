@@ -1,4 +1,5 @@
 import { RouteService } from '../../../core/services/RouteService';
+import { ATOMIC_GUIDE_BY_ID } from '../guides';
 import type { DocsLocale } from '../i18n';
 import type { DocsTopicId } from '../types';
 import {
@@ -18,7 +19,7 @@ import type {
  * Per-topic bilingual SEO metadata covering every real documentation route
  * declared in `docsChapters.tsx` and `RouteService.ts`.
  */
-export const DOCS_SEO_MAP: Record<DocsTopicId, DocsSeoEntry> = {
+export const DOCS_SEO_MAP: Partial<Record<DocsTopicId, DocsSeoEntry>> = {
   'getting-started': {
     titleTr: 'Kurulum & Başlangıç — uxiGL Dokümantasyon',
     titleEn: 'Setup & Quick Start — uxiGL Documentation',
@@ -102,8 +103,22 @@ export const DOCS_SEO_MAP: Record<DocsTopicId, DocsSeoEntry> = {
   },
 };
 
-function isDocsTopicId(value: string): value is DocsTopicId {
-  return value in DOCS_SEO_MAP;
+function resolveDocsSeoEntry(topicId: string): DocsSeoEntry {
+  if (topicId in DOCS_SEO_MAP) {
+    const entry = DOCS_SEO_MAP[topicId as DocsTopicId];
+    if (entry) return entry;
+  }
+  const atomic = ATOMIC_GUIDE_BY_ID[topicId];
+  if (atomic) {
+    return {
+      titleTr: `${atomic.titleTr} — uxiGL Dokümantasyon`,
+      titleEn: `${atomic.titleEn} — uxiGL Documentation`,
+      descriptionTr: atomic.summaryTr,
+      descriptionEn: atomic.summaryEn,
+      keywords: ['uxigl', atomic.id, ...(atomic.keywords ?? [])],
+    };
+  }
+  return DEFAULT_DOCS_SEO_ENTRY;
 }
 
 function normalizePathname(topicId: string, pathname?: string): string {
@@ -122,9 +137,7 @@ export function resolveDocsSeo(
   locale: DocsLocale,
   pathname?: string
 ): ResolvedDocsSeo {
-  const entry = isDocsTopicId(topicId)
-    ? DOCS_SEO_MAP[topicId]
-    : DEFAULT_DOCS_SEO_ENTRY;
+  const entry = resolveDocsSeoEntry(topicId);
   const isTR = locale === 'tr';
   const normalizedPath = normalizePathname(topicId, pathname);
   const baseUrl = `${UXIGL_SITE_URL}${normalizedPath}`;

@@ -376,6 +376,32 @@ export const App: React.FC = () => {
             onOpenCommandPalette={() => setCmdPaletteOpen(true)}
           />
         </div>
+      ) : activeSectionId === 'docs-guide' ? (
+        <div
+          className="uxu-docs-standalone-root"
+          style={{
+            position: 'relative',
+            zIndex: 10,
+            flex: 1,
+            minWidth: 0,
+            width: '100%',
+            height: '100vh',
+            overflowY: 'auto',
+            overflowX: 'hidden',
+          }}
+        >
+          <Suspense fallback={<DemoSuspenseFallback label="Dokümantasyon yükleniyor…" />}>
+            <ArchitectureDocsView
+              standalone
+              activeTopic={activeSubItemId as DocsTopicId}
+              onTopicChange={(topic) => handleSidebarSelect('docs-guide', topic)}
+              onSelectComponent={handlePlaygroundComponentSelect}
+              onNavigate={handleSidebarSelect}
+              onOpenCommandPalette={() => setCmdPaletteOpen(true)}
+              onOpenThemeStudio={() => setThemeDrawerOpen(true)}
+            />
+          </Suspense>
+        </div>
       ) : activeDemo ? (
         <div
           style={
@@ -441,15 +467,6 @@ export const App: React.FC = () => {
 
             <main className="uxu-workspace-viewport">
               <Suspense fallback={<DemoSuspenseFallback />}>
-                {activeSectionId === 'docs-guide' && (
-                  <ArchitectureDocsView
-                    activeTopic={activeSubItemId as DocsTopicId}
-                    onTopicChange={(topic) => handleSidebarSelect('docs-guide', topic)}
-                    onSelectComponent={handlePlaygroundComponentSelect}
-                    onOpenCommandPalette={() => setCmdPaletteOpen(true)}
-                  />
-                )}
-
                 {activeSectionId === 'dashboard' &&
                   (activeSubItemId === 'analytics-telemetry' ? (
                     <AnalyticsDashboardView />
