@@ -14,7 +14,7 @@ export interface InstallAndProviderCardsProps {
 export const InstallAndProviderCards: React.FC<InstallAndProviderCardsProps> = ({
   isTR,
 }) => (
-  <div className="uxu-stage-grid-2" id="doc-sec-install">
+  <div className="uxu-stack-md" id="doc-sec-install">
     <Card
       variant="glass"
       title={

@@ -33,9 +33,9 @@ export const osglSectionStyles = {
     marginBottom: 8,
   } satisfies CSSProperties,
   pillarsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-    gap: 14,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 12,
   } satisfies CSSProperties,
   pillarCard: {
     padding: 14,

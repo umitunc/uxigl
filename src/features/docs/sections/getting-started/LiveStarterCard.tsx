@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Lock, Mail, Sparkles } from 'lucide-react';
 import { Badge, Button, Input, Switch } from '../../../../components/primitives';
 import { Card } from '../../../../components/composites';
-import { useToast } from '../../../../providers/ToastProvider';
+import { useOptionalToast } from '../../../../providers/ToastProvider';
 import { DocsCodeBox } from '../../components/DocsCodeBox';
 import { QUICK_START_COMPONENT_SNIPPET } from '../../data/gettingStartedSnippets';
 
@@ -11,7 +11,7 @@ export interface LiveStarterCardProps {
 }
 
 export const LiveStarterCard: React.FC<LiveStarterCardProps> = ({ isTR }) => {
-  const { notify } = useToast();
+  const toast = useOptionalToast();
   const [demoEmail, setDemoEmail] = useState('mimar@uxigl.dev');
   const [demoPass, setDemoPass] = useState('••••••••••••');
   const [demoRemember, setDemoRemember] = useState(true);
@@ -23,21 +23,16 @@ export const LiveStarterCard: React.FC<LiveStarterCardProps> = ({ isTR }) => {
       eyebrow={isTR ? 'ADIM 3 • CANLI İLK ÖRNEK' : 'STEP 3 • LIVE STARTER'}
       title={
         isTR
-          ? 'Canlı Başlangıç Örneği: Kodu İncele ve Sağda Dene'
-          : 'Live Quick Start: Inspect Code & Test Live'
+          ? 'Canlı Başlangıç Örneği: Önce Dene, Sonra Kodu İncele'
+          : 'Live Quick Start: Try Live & Inspect Code'
       }
       subtitle={
         isTR
-          ? 'Sağdaki interaktif kart, soldaki TSX kodunun birebir çalışan çıktısıdır'
-          : 'The interactive card on the right is the live output of the TSX code on the left'
+          ? 'Üstteki interaktif kart, alttaki TSX kodunun birebir çalışan çıktısıdır'
+          : 'The interactive card above is the live output of the TSX code below'
       }
     >
-      <div className="uxu-stage-grid-2" id="doc-sec-live-starter">
-        <DocsCodeBox
-          title="QuickWorkspaceCard.tsx"
-          code={QUICK_START_COMPONENT_SNIPPET}
-          isTR={isTR}
-        />
+      <div className="uxu-stack-md" id="doc-sec-live-starter">
         <Card
           variant="glass"
           title="uxiGL Çalışma Alanına Bağlan"
@@ -74,7 +69,7 @@ export const LiveStarterCard: React.FC<LiveStarterCardProps> = ({ isTR }) => {
               fullWidth
               leadingIcon={<Sparkles size={16} />}
               onClick={() =>
-                notify({
+                toast?.notify({
                   title: isTR ? 'Bağlantı Kuruldu' : 'Connected',
                   description: `${isTR ? 'Hoş geldiniz' : 'Welcome'}, ${demoEmail}`,
                   tone: 'success',
@@ -85,6 +80,11 @@ export const LiveStarterCard: React.FC<LiveStarterCardProps> = ({ isTR }) => {
             </Button>
           </div>
         </Card>
+        <DocsCodeBox
+          title="QuickWorkspaceCard.tsx"
+          code={QUICK_START_COMPONENT_SNIPPET}
+          isTR={isTR}
+        />
       </div>
     </Card>
   );

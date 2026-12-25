@@ -49,8 +49,8 @@ export const BRAND_HEX_SWATCHES: readonly string[] = [
 
 export const themingSectionStyles = {
   designTypesGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+    display: 'flex',
+    flexDirection: 'column',
     gap: 12,
   } satisfies CSSProperties,
   designTypeHeader: {

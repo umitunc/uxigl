@@ -132,9 +132,9 @@ export const PageTemplatesSection: React.FC<PageTemplatesSectionProps> = ({
       >
         <div
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
-            gap: 12,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
           }}
         >
           {FULL_APP_TEMPLATES.map((app) => (

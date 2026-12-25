@@ -86,7 +86,7 @@ export const ThemeSelectionCard: React.FC<ThemeSelectionCardProps> = ({ isTR }) 
           <div className="uxu-field__label" style={themingSectionStyles.fieldLabel}>
             {isTR ? '2. Tohum Renk Paleti (6 Hazır Tema):' : '2. Seed Color Palette (6 Themes):'}
           </div>
-          <div className="uxu-palette-grid">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {availablePalettes.map((p) => {
               const isSelected = p.id === preferences.seedPalette && !preferences.customPrimaryHex;
               const preview = resolvedMode === 'dark' ? p.dark : p.light;

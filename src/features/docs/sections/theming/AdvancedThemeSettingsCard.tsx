@@ -134,7 +134,7 @@ export const AdvancedThemeSettingsCard: React.FC<
       }
     >
       <div className="uxu-stack-md">
-        <div className="uxu-stage-grid-2">
+        <div className="uxu-stack-md">
           <SegmentedControl<RadiusScale>
             label={isTR ? 'Köşe Ölçeği' : 'Radius Scale'}
             value={preferences.radiusScale}

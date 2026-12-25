@@ -64,9 +64,9 @@ export const LatestUpdatesCard: React.FC<LatestUpdatesCardProps> = ({ isTR }) =>
     >
       <div
         style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-          gap: 12,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
         }}
       >
         {items.map((item) => (

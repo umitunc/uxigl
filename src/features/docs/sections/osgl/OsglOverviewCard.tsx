@@ -29,7 +29,7 @@ export const OsglOverviewCard: React.FC<OsglOverviewCardProps> = ({ isTR }) => (
     headerIcon={<Monitor size={19} aria-hidden="true" />}
   >
     <div className="uxu-stack-md">
-      <div className="uxu-stage-grid-2">
+      <div className="uxu-stack-md">
         <div style={osglSectionStyles.comparisonCard}>
           <div style={osglSectionStyles.comparisonHeader}>
             <code style={osglSectionStyles.codePrimary}>OSWorkspaceShell</code>

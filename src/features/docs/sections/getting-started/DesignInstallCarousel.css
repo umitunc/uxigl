@@ -125,9 +125,9 @@
 }
 
 .uxu-design-installer__detail {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  gap: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
   padding: 16px;
   border-radius: var(--uxu-radius-lg, 18px);
   border: 1px solid var(--uxu-border-subtle);
@@ -210,8 +210,3 @@
   color: var(--uxu-on-primary, #ffffff);
 }
 
-@media (max-width: 960px) {
-  .uxu-design-installer__detail {
-    grid-template-columns: 1fr;
-  }
-}

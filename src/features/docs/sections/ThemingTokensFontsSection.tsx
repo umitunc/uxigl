@@ -43,8 +43,8 @@ export const ThemingTokensFontsSection: React.FC<ThemingTokensFontsSectionProps>
         subtitle={`${isTR ? 'Aktif palet' : 'Active palette'}: ${activePalette.name} (${resolvedMode.toUpperCase()})`}
         headerIcon={<Code2 size={19} />}
       >
-        <div className="uxu-stage-grid-2" id="doc-sec-theme-tokens">
-          <div className="uxu-token-swatch-grid">
+        <div className="uxu-stack-md" id="doc-sec-theme-tokens">
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             {[
               { varName: '--uxu-primary', val: activeColorSet.primary, label: 'Primary Accent' },
               { varName: '--uxu-primary-container', val: activeColorSet.primaryContainer, label: 'Primary Container' },
@@ -89,7 +89,7 @@ export const ThemingTokensFontsSection: React.FC<ThemingTokensFontsSectionProps>
             : 'All 8 font presets and GoogleIcon variable axes (FILL, wght, Rounded/Outlined/Sharp)'
         }
       >
-        <div className="uxu-stage-grid-2" id="doc-sec-fonts-icons">
+        <div className="uxu-stack-md" id="doc-sec-fonts-icons">
           <div className="uxu-stack-sm">
             <div className="uxu-field__label">
               {isTR ? '1. Yazı Tipi Ailesi Seçin:' : '1. Choose Font Family:'}

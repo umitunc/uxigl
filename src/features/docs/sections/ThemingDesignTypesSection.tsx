@@ -15,10 +15,8 @@ const ThemingDesignTypesSectionView: React.FC<{ isTR: boolean }> = ({
 }) => (
   <div className="uxu-stack-md">
     <DesignTypesCard isTR={isTR} />
-    <div className="uxu-stage-grid-2">
-      <ThemeSelectionCard isTR={isTR} />
-      <AdvancedThemeSettingsCard isTR={isTR} />
-    </div>
+    <ThemeSelectionCard isTR={isTR} />
+    <AdvancedThemeSettingsCard isTR={isTR} />
     <ShellScopingConfigCard isTR={isTR} />
   </div>
 );
