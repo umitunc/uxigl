@@ -79,4 +79,20 @@ describe('UXILandingPage Feature Component', () => {
       screen.getByText(/Single-command install: uxiGL \+ SheetGL \+ FileManGL/i)
     ).toBeDefined();
   });
+
+  it('should omit raw route endpoints from visible CTA and footer link labels and expose QualityModeToggle', () => {
+    renderLanding();
+
+    const visibleLinks = screen.getAllByRole('link');
+    for (const link of visibleLinks) {
+      const text = (link.textContent ?? '').trim();
+      expect(text).not.toMatch(/\/dashboard|\/components|\/docs/);
+    }
+
+    const qualityBtn = screen.getByTestId('landing-quality-toggle');
+    expect(qualityBtn.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(qualityBtn);
+    expect(qualityBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(document.documentElement.getAttribute('data-webgl')).toBe('true');
+  });
 });

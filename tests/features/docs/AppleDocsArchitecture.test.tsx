@@ -152,4 +152,26 @@ describe('AppleDocsArchitecture — centered shell, short sidebar, dual-theme & 
       unmount();
     }
   });
+
+  it('renders clean TR/EN topbar tabs without duplicate flags and toggles Liquid Glass quality mode', async () => {
+    const user = userEvent.setup();
+    renderDocs('getting-started', true);
+
+    const langGroup = screen.getByRole('tablist', { name: /Dokümantasyon dili/i });
+    const trTab = within(langGroup).getByRole('tab', { name: 'TR' });
+    const enTab = within(langGroup).getByRole('tab', { name: 'EN' });
+    expect(trTab).toHaveTextContent(/^TR$/);
+    expect(enTab).toHaveTextContent(/^EN$/);
+    await user.click(enTab);
+    expect(enTab).toHaveAttribute('aria-selected', 'true');
+
+    const qualityBtn = screen.getByTestId('docs-quality-toggle');
+    expect(qualityBtn).toHaveAttribute('aria-pressed', 'false');
+    await user.click(qualityBtn);
+    expect(qualityBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(document.documentElement.getAttribute('data-webgl')).toBe('true');
+    await user.click(qualityBtn);
+    expect(qualityBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(document.documentElement.getAttribute('data-webgl')).toBe('false');
+  });
 });
