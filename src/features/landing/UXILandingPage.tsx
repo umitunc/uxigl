@@ -30,6 +30,7 @@ import {
   DataTable,
   SheetGLGridAdapter,
   FileManGLExplorerAdapter,
+  QualityModeToggle,
 } from '../../components/composites';
 import {
   PageTemplatesShowcaseView,
@@ -71,6 +72,9 @@ export const UXILandingPage: React.FC<UXILandingPageProps> = ({
   } = useTheme();
 
   const isDark = resolvedMode === 'dark';
+  const isQualityMode = Boolean(
+    preferences.webglEnabled && !preferences.reducedMotion
+  );
   const [lang, setLang] = useState<'tr' | 'en'>('tr');
   const isTR = lang === 'tr';
 
@@ -106,7 +110,7 @@ export const UXILandingPage: React.FC<UXILandingPageProps> = ({
       label: 'npm',
       cmd: 'npm install truncgil-uxigl',
       hint: isTR
-        ? 'Tek komutla uxiGL + SheetGL + FileManGL kurulumu'
+        ? 'Tek komut: uxiGL + SheetGL + FileManGL'
         : 'Single-command install: uxiGL + SheetGL + FileManGL',
     },
     npx: {
@@ -198,95 +202,95 @@ export default function App() {
     ? [
       {
         icon: '✨',
-        title: 'Liquid Glass & Katmanlı Yüzey Malzemeleri',
-        desc: 'Gezinme ve kontrol katmanında yüzen Liquid Glass (Regular & Clear), içerik katmanında ise 4 kademeli Standart Yüzey Malzemeleri (UltraThin, Thin, Regular, Thick) ve Vibrancy hiyerarşisi.',
+        title: 'Liquid Glass',
+        desc: 'Yüzen cam kontroller ve dört kademeli standart içerik yüzeyi hiyerarşisi.',
       },
       {
         icon: '🎨',
-        title: 'Dinamik Tonlama (Dynamic Tonal) & 0–32px Border Radius',
-        desc: '6 hazır tohum renk paleti (Sapphire Blue, Royal Iris, Emerald Mint, Solar Coral, Amber Gold, Titanium Mono) ve 0px ile 32px arasında anlık ayarlanabilir köşe geometrisi.',
+        title: 'Dinamik Tonlama',
+        desc: 'Altı tohum renk paleti ve canlı ayarlanabilir 0–32px köşe yarıçapı motoru.',
       },
       {
         icon: '📊',
-        title: 'SheetGL WebGL Tablo + Native DataTable',
-        desc: '100.000+ satır için 4 kurumsal senaryolu (Finans, Telemetri, İK, Stok) SheetGL kanvas tablosu ve sıfır GPU yüküyle çalışan 4 varyantlı semantik HTML <DataTable />.',
+        title: 'SheetGL Veri Izgarası',
+        desc: 'Yüz binlerce satır için WebGL tablo ve hafif semantik HTML DataTable.',
       },
       {
         icon: '🗂️',
-        title: 'FileManGL WebGL2 Sanal Dosya Sistemi (VFS)',
-        desc: 'Sekmeli Windows 11 gezgin deneyimi, 3D uzamsal sahne (webgl_spatial), disk ısı haritası (webgl_diskmap) ve 5 katmanlı NTFS ACL + POSIX (0755) izin motoru.',
+        title: 'FileManGL Dosya Gezgini',
+        desc: 'Sekmeli sanal dosya sistemi, 3D görünüm ve ACL ile POSIX izinleri.',
       },
       {
         icon: '🔗',
-        title: 'Gerçek URL Route & localStorage Kalıcılığı',
-        desc: 'Her sayfa, alt menü ve bileşen kendi URL adresine (/dashboard/*, /components/*, /docs/*) sahiptir. Tema, font ölçeği ve border-radius tercihleri F5 sonrasında korunur.',
+        title: 'Kalıcı Durum',
+        desc: 'Her sayfa için temiz URL ve localStorage ile korunan tema tercihleri.',
       },
       {
         icon: '⚡',
-        title: 'Sıfır Kaynak Tüketimli Eko-Mimari & SOLID',
-        desc: 'Opsiyonel düşük çözünürlüklü WebGL ambiyansı, tek-aktif-motor (Single-Active-Engine) politikası ve Bağımlılıkların Tersine Çevrilmesi (DIP) prensipleriyle %0 boşta CPU/GPU yükü.',
+        title: 'Sıfır Boşta Yük',
+        desc: 'Tek aktif motor politikasıyla boşta CPU ve GPU tüketimi sıfıra iner.',
       },
     ]
     : [
       {
         icon: '✨',
-        title: 'Liquid Glass & Standard Materials',
-        desc: 'Floating Liquid Glass (Regular & Clear) for navigation and transient controls, paired with 4-tier Standard Materials and Vibrancy for the content layer.',
+        title: 'Liquid Glass',
+        desc: 'Floating glass controls paired with a four-tier standard content surface hierarchy.',
       },
       {
         icon: '🎨',
-        title: 'Dynamic Tonal Engine & 0–32px Border Radius',
-        desc: '6 seed color palettes with automatic dark/light tonal adaptation and a live 0px–32px border-radius engine persisted in localStorage.',
+        title: 'Dynamic Tonal',
+        desc: 'Six seed color palettes with live 0–32px border-radius geometry controls.',
       },
       {
         icon: '📊',
-        title: 'SheetGL WebGL Grid + Native DataTable',
-        desc: 'Includes 4 enterprise SheetGL presets (Finance, Telemetry, HR, Inventory) plus a lightweight 4-variant semantic HTML <DataTable />.',
+        title: 'SheetGL Data Grid',
+        desc: 'WebGL grid for massive datasets alongside a lightweight semantic HTML DataTable.',
       },
       {
         icon: '🗂️',
-        title: 'FileManGL WebGL2 Virtual File System (VFS)',
-        desc: 'Tabbed Windows 11 explorer UX, 3D spatial view, interactive disk treemap, and 5-layer NTFS ACL + POSIX (0755) permission engine.',
+        title: 'FileManGL Explorer',
+        desc: 'Tabbed virtual file system with 3D spatial view and ACL/POSIX permissions.',
       },
       {
         icon: '🔗',
-        title: 'Clean URL Routing & Persistent State',
-        desc: 'Every page, sub-menu, and component has a dedicated URL route (/dashboard/*, /components/*, /docs/*) with HTML5 History API support.',
+        title: 'Persistent State',
+        desc: 'Clean URL routing and automatic localStorage persistence for every theme preference.',
       },
       {
         icon: '⚡',
-        title: 'Zero Idle Resource Architecture & SOLID',
-        desc: 'Single-active-engine lifecycle and strict backdrop-filter discipline keep idle CPU & GPU usage near 0%.',
+        title: 'Zero Idle Load',
+        desc: 'Single-active-engine lifecycle keeps idle CPU and GPU usage near zero.',
       },
     ];
 
   const faqs = isTR
     ? [
       {
-        q: 'Neden proje adı uxiGL olarak seçildi?',
-        a: 'uxiGL; User Experience (UX), User Interface (UI) ve donanım hızlandırmalı GL (SheetGL & FileManGL) ekosisteminin tek bir çatı altında birleşimini simgeler.',
+        q: 'uxiGL nedir?',
+        a: 'uxiGL; Liquid Glass React bileşenlerini, SheetGL veri ızgarasını ve FileManGL dosya gezginini birleştiren modüler tasarım sistemidir.',
       },
       {
-        q: 'uxiGL içinde hem SheetGL hem de FileManGL hazır geliyor mu?',
-        a: 'Evet! SheetGL (WebGL veri tablosu + 4 kurumsal senaryo) ve FileManGL (WebGL2 sanal dosya yöneticisi) uxiGL mimarisine tam entegredir. Ayrıca hafif tablolar için sıfır GPU yüküyle çalışan native <DataTable /> bileşeni de mevcuttur.',
+        q: 'uxiGL içinde SheetGL ve FileManGL hazır geliyor mu?',
+        a: 'Evet; SheetGL WebGL veri ızgarası ve FileManGL sanal dosya yöneticisi, hafif semantik DataTable ile birlikte doğrudan paket içinde gelir.',
       },
       {
-        q: 'Border Radius, Font Ölçeği ve Tema seçimleri sayfa yenilenince (F5) korunuyor mu?',
-        a: 'Evet. Tüm görünüm tercihleri (Dark/Light mod, 6 tohum renk paleti, 0px–32px Border Radius, %80–%125 yazı boyutu ve aktif URL route) localStorage üzerinde anında saklanır.',
+        q: 'Tema, yazı boyutu ve köşe yarıçapı tercihleri korunuyor mu?',
+        a: 'Evet; koyu/açık tema, renk paleti, 0–32px border radius ve ölçek ayarları localStorage üzerinde otomatik olarak saklanır.',
       },
     ]
     : [
       {
-        q: 'Why is the project named uxiGL?',
-        a: 'uxiGL represents the convergence of User Experience (UX), User Interface (UI), and our GL engine family (SheetGL & FileManGL) into a unified design system.',
+        q: 'What is uxiGL?',
+        a: 'uxiGL is a modular React design system uniting Liquid Glass UI components, the SheetGL data grid, and the FileManGL file explorer.',
       },
       {
-        q: 'Are SheetGL and FileManGL built directly into uxiGL?',
-        a: 'Yes! Both SheetGL (Canvas/WebGL DataGrid) and FileManGL (WebGL2 Virtual File System) are natively integrated alongside uxiGL’s lightweight semantic <DataTable />.',
+        q: 'Are SheetGL and FileManGL built into uxiGL?',
+        a: 'Yes, both the SheetGL WebGL data grid and FileManGL virtual file explorer ship natively alongside the lightweight semantic DataTable.',
       },
       {
-        q: 'Do Border Radius, Font Scale, and Theme preferences persist across F5 reloads?',
-        a: 'Yes. All theme tokens (Dark/Light mode, 6 seed palettes, 0px–32px Border Radius, 80%–125% font scale) and URL routes persist automatically.',
+        q: 'Do theme, font scale, and border-radius preferences persist?',
+        a: 'Yes, dark/light mode, seed palettes, 0–32px border radius, and font scale settings persist automatically in localStorage.',
       },
     ];
 
@@ -411,7 +415,7 @@ export default function App() {
                   textDecoration: 'none',
                 }}
               >
-                {isTR ? 'Canlı Önizleme' : 'Live Preview'}
+                {isTR ? 'Önizleme' : 'Preview'}
               </a>
 
               <a
@@ -577,6 +581,41 @@ export default function App() {
               {isDark ? <Sun size={16} /> : <Moon size={16} />}
             </button>
 
+            <QualityModeToggle
+              locale={lang}
+              compact={isMobile}
+              style={{
+                height: isMobile ? 34 : 38,
+                borderRadius: 10,
+                padding: isMobile ? '0 8px' : '0 12px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                border: isQualityMode
+                  ? isDark
+                    ? '1px solid rgba(56, 189, 248, 0.55)'
+                    : '1px solid rgba(2, 132, 199, 0.45)'
+                  : '1px solid ' + colors.border,
+                backgroundColor: isQualityMode
+                  ? isDark
+                    ? 'rgba(2, 132, 199, 0.2)'
+                    : 'rgba(2, 132, 199, 0.1)'
+                  : isDark
+                    ? '#0D1322'
+                    : '#F1F5F9',
+                color: isQualityMode
+                  ? isDark
+                    ? '#7DD3FC'
+                    : '#0369A1'
+                  : colors.text,
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: 'pointer',
+                whiteSpace: 'nowrap',
+              }}
+              data-testid="landing-quality-toggle"
+            />
+
             {!isMobile && (
               <a
                 href="https://github.com/umitunc/uxigl"
@@ -689,7 +728,7 @@ export default function App() {
                 textDecoration: 'none',
               }}
             >
-              🚀 Komuta Merkezi (/dashboard/overview)
+              Dashboard
             </a>
             <a
               href="/components/inputs/button"
@@ -709,7 +748,7 @@ export default function App() {
                 textDecoration: 'none',
               }}
             >
-              🎛️ Bileşen Laboratuvarı (/components/inputs/button)
+              {isTR ? 'Bileşenler' : 'Components'}
             </a>
             <a
               href="/docs/getting-started"
@@ -729,7 +768,7 @@ export default function App() {
                 textDecoration: 'none',
               }}
             >
-              📚 Dokümantasyon (/docs/getting-started)
+              {isTR ? 'Dokümantasyon' : 'Docs'}
             </a>
             <a
               href="https://github.com/umitunc/uxigl"
@@ -749,7 +788,7 @@ export default function App() {
               }}
             >
               <GithubIcon size={16} />
-              <span>GitHub (umitunc/uxigl)</span>
+              <span>GitHub</span>
             </a>
           </div>
         )}
@@ -820,7 +859,6 @@ export default function App() {
         >
           {isTR ? (
             <>
-              Yeni Nesil{' '}
               <span
                 style={{
                   background:
@@ -829,13 +867,12 @@ export default function App() {
                   WebkitTextFillColor: 'transparent',
                 }}
               >
-                Liquid Glass × Dinamik Tonlama
+                Liquid Glass × Dinamik Tonal
               </span>{' '}
-              Tasarım Sistemi
+              React Tasarım Sistemi
             </>
           ) : (
             <>
-              The Next-Gen{' '}
               <span
                 style={{
                   background:
@@ -846,7 +883,7 @@ export default function App() {
               >
                 Liquid Glass × Dynamic Tonal
               </span>{' '}
-              Design System
+              React Design System
             </>
           )}
         </h1>
@@ -862,8 +899,8 @@ export default function App() {
           }}
         >
           {isTR
-            ? 'UX, UI ve WebGL dünyasını tek bir mimaride birleştiren uxiGL; Liquid Glass & Standart Yüzey Malzemeleri, dinamik tohum renk paletleri, 0–32px canlı Border Radius motoru, SheetGL WebGL DataGrid ve FileManGL WebGL2 dosya yöneticisiyle eksiksiz bir kurumsal ekosistem sunar.'
-            : 'Uniting UX, UI, and WebGL in a single architecture: Liquid Glass & Standard Materials, dynamic tonal palettes, a live 0–32px Border Radius engine, SheetGL WebGL DataGrid, and FileManGL WebGL2 Virtual File System.'}
+            ? 'React için modüler UI bileşenleri, SheetGL veri ızgarası, FileManGL dosya gezgini ve OSGL masaüstü motoru.'
+            : 'Modular React UI components, SheetGL data grid, FileManGL file explorer, and OSGL desktop engine.'}
         </p>
 
         {/* PRIMARY CTA BUTTONS (All with Real Route Hrefs) */}
@@ -899,9 +936,7 @@ export default function App() {
             }}
           >
             <Play size={15} fill="#FFFFFF" />
-            <span>
-              {isTR ? 'Komuta Merkezini Başlat (/dashboard)' : 'Launch Dashboard (/dashboard)'}
-            </span>
+            <span>Dashboard</span>
           </a>
 
           <a
@@ -926,9 +961,7 @@ export default function App() {
             }}
           >
             <Sliders size={15} />
-            <span>
-              {isTR ? 'Bileşen Laboratuvarı (/components)' : 'Component Playground (/components)'}
-            </span>
+            <span>{isTR ? 'Bileşenler' : 'Components'}</span>
           </a>
 
           <a
@@ -953,7 +986,7 @@ export default function App() {
             }}
           >
             <BookOpen size={15} />
-            <span>{isTR ? 'Dokümantasyon (/docs)' : 'Documentation (/docs)'}</span>
+            <span>{isTR ? 'Dokümantasyon' : 'Docs'}</span>
           </a>
         </div>
 
@@ -1153,7 +1186,7 @@ export default function App() {
           {[
             {
               icon: <Sparkles size={16} color="#2FF58E" />,
-              title: 'Liquid Glass Yüzeyler',
+              title: 'Liquid Glass',
               tag: '8pt Grid',
               href: '/components/surfaces/card',
               sec: 'components-surfaces',
@@ -1161,7 +1194,7 @@ export default function App() {
             },
             {
               icon: <Sliders size={16} color="#00C8FF" />,
-              title: 'Dinamik Ton & Radius',
+              title: isTR ? 'Temalar' : 'Themes',
               tag: '0–32px',
               href: '/docs/theming-tokens',
               sec: 'docs-guide',
@@ -1169,7 +1202,7 @@ export default function App() {
             },
             {
               icon: <Table2 size={16} color="#818CF8" />,
-              title: 'SheetGL & Tablo',
+              title: 'SheetGL',
               tag: 'DataGrid',
               href: '/dashboard/crm-orders',
               sec: 'dashboard',
@@ -1177,7 +1210,7 @@ export default function App() {
             },
             {
               icon: <HardDrive size={16} color="#C084FC" />,
-              title: 'FileManGL VFS',
+              title: 'FileManGL',
               tag: 'ACL + 0755',
               href: '/dashboard/file-manager',
               sec: 'dashboard',
@@ -1288,9 +1321,7 @@ export default function App() {
                 }}
               />
               <strong style={{ fontSize: 13.5 }}>
-                {isTR
-                  ? 'Canlı İnteraktif uxiGL Sahnesi (Hemen Aşağıda Test Edin)'
-                  : 'Live Interactive uxiGL Stage (Test Below)'}
+                {isTR ? 'Canlı Önizleme' : 'Live Preview'}
               </strong>
             </div>
 
@@ -1299,10 +1330,10 @@ export default function App() {
               value={previewTab}
               onChange={setPreviewTab}
               options={[
-                { value: 'components', label: isTR ? 'uxiGL Bileşen & Tema Sahnesi' : 'uxiGL Components & Theme' },
-                { value: 'pages', label: isTR ? 'Hazır Sayfa Şablonları (7 Demo)' : 'Page Templates (7 Demos)' },
-                { value: 'sheetgl', label: isTR ? 'SheetGL Tablo' : 'SheetGL Grid' },
-                { value: 'filemangl', label: 'FileManGL Dosya' },
+                { value: 'components', label: isTR ? 'Bileşenler' : 'Components' },
+                { value: 'pages', label: isTR ? 'Şablonlar' : 'Templates' },
+                { value: 'sheetgl', label: 'SheetGL' },
+                { value: 'filemangl', label: 'FileManGL' },
               ]}
             />
           </div>
@@ -1718,15 +1749,15 @@ export default function App() {
         </div>
 
         <nav
-          aria-label="Footer Route Links"
+          aria-label="Footer Navigation"
           style={{
             display: 'flex',
             flexWrap: 'wrap',
             justifyContent: 'center',
-            gap: '8px 18px',
-            marginBottom: 10,
-            fontSize: 12.5,
-            fontFamily: "'JetBrains Mono', monospace",
+            gap: '8px 20px',
+            marginBottom: 12,
+            fontSize: 13,
+            fontWeight: 600,
           }}
         >
           <a
@@ -1738,7 +1769,7 @@ export default function App() {
             }}
             style={{ color: colors.muted, textDecoration: 'none' }}
           >
-            / (Landing)
+            {isTR ? 'Ana Sayfa' : 'Home'}
           </a>
           <a
             href="/dashboard/overview"
@@ -1749,7 +1780,7 @@ export default function App() {
             }}
             style={{ color: colors.muted, textDecoration: 'none' }}
           >
-            /dashboard/overview
+            Dashboard
           </a>
           <a
             href="/dashboard/crm-orders"
@@ -1760,7 +1791,7 @@ export default function App() {
             }}
             style={{ color: colors.muted, textDecoration: 'none' }}
           >
-            /dashboard/crm-orders (SheetGL)
+            SheetGL
           </a>
           <a
             href="/dashboard/file-manager"
@@ -1771,7 +1802,7 @@ export default function App() {
             }}
             style={{ color: colors.muted, textDecoration: 'none' }}
           >
-            /dashboard/file-manager (FileManGL)
+            FileManGL
           </a>
           <a
             href="/components/inputs/button"
@@ -1782,7 +1813,7 @@ export default function App() {
             }}
             style={{ color: colors.muted, textDecoration: 'none' }}
           >
-            /components/inputs/button
+            {isTR ? 'Bileşenler' : 'Components'}
           </a>
           <a
             href="/docs/getting-started"
@@ -1793,7 +1824,7 @@ export default function App() {
             }}
             style={{ color: colors.muted, textDecoration: 'none' }}
           >
-            /docs/getting-started
+            {isTR ? 'Dokümantasyon' : 'Docs'}
           </a>
         </nav>
 
