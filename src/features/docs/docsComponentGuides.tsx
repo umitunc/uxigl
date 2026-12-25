@@ -5,20 +5,10 @@ export type {
   DocPropRow,
 } from './types';
 
-import { FORM_ACTION_GUIDES } from './guides/formActionGuides';
-import { FORM_ENTERPRISE_GUIDES } from './guides/formEnterpriseGuides';
-import { SURFACE_NAVIGATION_GUIDES } from './guides/surfaceNavGuides';
-import { DATA_FEEDBACK_GUIDES } from './guides/dataFeedbackGuides';
-import { RICH_MODULE_GUIDES } from './guides/richModuleGuides';
-
-export const FORM_CONTROL_GUIDES = [
-  ...FORM_ACTION_GUIDES,
-  ...FORM_ENTERPRISE_GUIDES,
-];
-
-export { SURFACE_NAVIGATION_GUIDES };
-
-export const DATA_FEEDBACK_WEBGL_GUIDES = [
-  ...DATA_FEEDBACK_GUIDES,
-  ...RICH_MODULE_GUIDES,
-];
+export {
+  ALL_ATOMIC_COMPONENT_GUIDES,
+  ATOMIC_GUIDE_BY_ID,
+  FORM_ATOMIC_GUIDES as FORM_CONTROL_GUIDES,
+  SURFACE_OVERLAY_ATOMIC_GUIDES as SURFACE_NAVIGATION_GUIDES,
+  DATA_ENGINE_ATOMIC_GUIDES as DATA_FEEDBACK_WEBGL_GUIDES,
+} from './guides';

@@ -1,18 +1,18 @@
-import React, { useMemo, useState } from 'react';
-import { Card, SegmentedControl } from '../../components/composites';
-import { Badge } from '../../components/primitives';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { PageTemplateId } from '../showcase/PageTemplatesShowcaseView';
+import { AppleDocSidebar } from './components/AppleDocSidebar';
+import { AppleDocTopbar } from './components/AppleDocTopbar';
+import { ComponentDocCard } from './components/ComponentDocCard';
 import { DocsChapterFooter } from './components/DocsChapterFooter';
-import { DocsSidebarNav } from './components/DocsSidebarNav';
-import { buildDocsChapters } from './data/docsChapters';
-import { DocsI18nProvider, useDocsI18n, type DocsLocale } from './i18n';
-import { useDocsSeo } from './seo';
 import {
-  ComponentDocCard,
-  DATA_FEEDBACK_WEBGL_GUIDES,
-  FORM_CONTROL_GUIDES,
-  SURFACE_NAVIGATION_GUIDES,
-} from './docsComponentGuides';
+  DOCS_OVERVIEW_META,
+  DOCS_SIDEBAR_CATEGORIES,
+  FLAT_DOCS_NAV_ITEMS,
+  LEGACY_TOPIC_ALIAS,
+} from './data/docsSidebarCatalog';
+import { ATOMIC_GUIDE_BY_ID } from './guides';
+import { DocsI18nProvider, useDocsI18n } from './i18n';
+import { useDocsSeo } from './seo';
 import { CliShortcutsSection } from './sections/CliShortcutsSection';
 import { GettingStartedSection } from './sections/GettingStartedSection';
 import { LayoutShellSection } from './sections/LayoutShellSection';
@@ -20,39 +20,33 @@ import { OSGLWorkspaceSection } from './sections/OSGLWorkspaceSection';
 import { PageTemplatesSection } from './sections/PageTemplatesSection';
 import { ThemingDesignTypesSection } from './sections/ThemingDesignTypesSection';
 import { ThemingTokensFontsSection } from './sections/ThemingTokensFontsSection';
-import type {
-  ArchitectureDocsViewProps,
-  DocSubNavItem,
-  DocsTopicId,
-} from './types';
+import type { ArchitectureDocsViewProps, DocsTopicId } from './types';
+import './styles/apple-docs-layout.css';
+import './styles/apple-docs-article.css';
 
 export type { ArchitectureDocsViewProps, DocsTopicId } from './types';
 
-const PORTAL_LAYOUT_STYLE: React.CSSProperties = {
-  display: 'grid',
-  gridTemplateColumns: 'minmax(260px, 295px) minmax(0, 1fr)',
-  gap: 20,
-  alignItems: 'start',
-};
+interface OverviewHeroProps {
+  topicId: DocsTopicId;
+  isTR: boolean;
+}
 
-const CHAPTER_ACTION_ROW_STYLE: React.CSSProperties = {
-  display: 'flex',
-  alignItems: 'center',
-  gap: 8,
-};
-
-const DEFAULT_EXPANDED_CHAPTERS: Record<string, boolean> = {
-  'getting-started': true,
-  'form-controls': true,
-  'surfaces-navigation': true,
-  'data-feedback-webgl': true,
-  'page-templates': true,
-  'theming-tokens': true,
-  'osgl-workspace': true,
+const OverviewHero: React.FC<OverviewHeroProps> = ({ topicId, isTR }) => {
+  const meta = DOCS_OVERVIEW_META[topicId];
+  if (!meta) return null;
+  return (
+    <header className="uxu-doc-hero">
+      <span className="uxu-doc-eyebrow">
+        {isTR ? meta.eyebrowTr : meta.eyebrowEn}
+      </span>
+      <h1 className="uxu-doc-title">{isTR ? meta.titleTr : meta.titleEn}</h1>
+      <p className="uxu-doc-lead">{isTR ? meta.leadTr : meta.leadEn}</p>
+    </header>
+  );
 };
 
 interface DocsTopicContentProps {
-  currentTopic: DocsTopicId;
+  topicId: DocsTopicId;
   isTR: boolean;
   docsPageTemplate: PageTemplateId;
   onTemplateChange: (template: PageTemplateId) => void;
@@ -60,67 +54,53 @@ interface DocsTopicContentProps {
   onOpenCommandPalette?: () => void;
 }
 
-const GUIDE_LIST_BY_TOPIC = {
-  'form-controls': FORM_CONTROL_GUIDES,
-  'surfaces-navigation': SURFACE_NAVIGATION_GUIDES,
-  'data-feedback-webgl': DATA_FEEDBACK_WEBGL_GUIDES,
-} as const;
-
 const DocsTopicContent: React.FC<DocsTopicContentProps> = ({
-  currentTopic,
+  topicId,
   isTR,
   docsPageTemplate,
   onTemplateChange,
   onSelectComponent,
   onOpenCommandPalette,
 }) => {
-  if (currentTopic in GUIDE_LIST_BY_TOPIC) {
-    const guides =
-      GUIDE_LIST_BY_TOPIC[currentTopic as keyof typeof GUIDE_LIST_BY_TOPIC];
+  const guide = ATOMIC_GUIDE_BY_ID[topicId];
+  if (guide) {
     return (
-      <div className="uxu-stack-md">
-        {guides.map((guide) => (
-          <ComponentDocCard
-            key={guide.id}
-            guide={guide}
-            isTR={isTR}
-            onOpenPlayground={onSelectComponent}
-          />
-        ))}
-      </div>
+      <ComponentDocCard
+        key={guide.id}
+        guide={guide}
+        isTR={isTR}
+        onOpenPlayground={onSelectComponent}
+      />
     );
   }
 
-  switch (currentTopic) {
-    case 'getting-started':
-      return <GettingStartedSection isTR={isTR} />;
-    case 'layout-shell':
-      return <LayoutShellSection isTR={isTR} />;
-    case 'page-templates':
-      return (
+  return (
+    <div className="uxu-doc-article">
+      <OverviewHero topicId={topicId} isTR={isTR} />
+      {topicId === 'getting-started' && <GettingStartedSection isTR={isTR} />}
+      {topicId === 'theming-tokens' && (
+        <div className="uxu-stack-md">
+          <ThemingDesignTypesSection isTR={isTR} />
+          <ThemingTokensFontsSection isTR={isTR} />
+        </div>
+      )}
+      {topicId === 'layout-shell' && <LayoutShellSection isTR={isTR} />}
+      {topicId === 'page-templates' && (
         <PageTemplatesSection
           isTR={isTR}
           activeTemplate={docsPageTemplate}
           onTemplateChange={onTemplateChange}
         />
-      );
-    case 'theming-tokens':
-      return (
-        <div className="uxu-stack-md">
-          <ThemingDesignTypesSection isTR={isTR} />
-          <ThemingTokensFontsSection isTR={isTR} />
-        </div>
-      );
-    case 'cli-shortcuts':
-      return (
+      )}
+      {topicId === 'cli-shortcuts' && (
         <CliShortcutsSection
           isTR={isTR}
           onOpenCommandPalette={onOpenCommandPalette}
         />
-      );
-    case 'osgl-workspace':
-      return <OSGLWorkspaceSection isTR={isTR} />;
-  }
+      )}
+      {topicId === 'osgl-workspace' && <OSGLWorkspaceSection isTR={isTR} />}
+    </div>
+  );
 };
 
 const ArchitectureDocsViewContent: React.FC<ArchitectureDocsViewProps> = ({
@@ -128,119 +108,88 @@ const ArchitectureDocsViewContent: React.FC<ArchitectureDocsViewProps> = ({
   onTopicChange,
   onSelectComponent,
   onOpenCommandPalette,
+  standalone = false,
+  onNavigate,
+  onOpenThemeStudio,
 }) => {
-  const { locale, isTR, setLocale, t } = useDocsI18n();
+  const { locale, isTR, setLocale } = useDocsI18n();
   const [internalTopic, setInternalTopic] = useState<DocsTopicId>('getting-started');
-  const currentTopic: DocsTopicId = activeTopic ?? internalTopic;
-  useDocsSeo(currentTopic, locale);
   const [searchQuery, setSearchQuery] = useState('');
-  const [activeSubId, setActiveSubId] = useState('');
-  const [expandedChapters, setExpandedChapters] = useState<Record<string, boolean>>(DEFAULT_EXPANDED_CHAPTERS);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [docsPageTemplate, setDocsPageTemplate] = useState<PageTemplateId>('page-login');
-  const chapters = useMemo(() => buildDocsChapters(setDocsPageTemplate), []);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
-  const visibleChapters = useMemo(() => {
-    if (!searchQuery.trim()) return chapters;
-    const q = searchQuery.toLowerCase();
-    return chapters.filter(
-      (ch) =>
-        ch.titleTr.toLowerCase().includes(q) ||
-        ch.titleEn.toLowerCase().includes(q) ||
-        ch.subtitleTr.toLowerCase().includes(q) ||
-        ch.subtitleEn.toLowerCase().includes(q) ||
-        ch.subItems.some(
-          (sub) =>
-            sub.labelTr.toLowerCase().includes(q) ||
-            sub.labelEn.toLowerCase().includes(q)
-        )
-    );
-  }, [chapters, searchQuery]);
+  const rawTopic: DocsTopicId = activeTopic ?? internalTopic;
+  const resolvedTopic: DocsTopicId = LEGACY_TOPIC_ALIAS[rawTopic] ?? rawTopic;
+  useDocsSeo(resolvedTopic, locale);
 
-  const activeChapter =
-    chapters.find((c) => c.id === currentTopic) ?? chapters[0];
-  const currentIdx = chapters.findIndex((c) => c.id === activeChapter.id);
-  const prevChapter = currentIdx > 0 ? chapters[currentIdx - 1] : null;
-  const nextChapter =
-    currentIdx < chapters.length - 1 ? chapters[currentIdx + 1] : null;
+  const currentIdx = FLAT_DOCS_NAV_ITEMS.findIndex((i) => i.id === resolvedTopic);
+  const prevNav = currentIdx > 0 ? FLAT_DOCS_NAV_ITEMS[currentIdx - 1] : null;
+  const nextNav =
+    currentIdx >= 0 && currentIdx < FLAT_DOCS_NAV_ITEMS.length - 1
+      ? FLAT_DOCS_NAV_ITEMS[currentIdx + 1]
+      : null;
+
+  const prevItem = useMemo(
+    () =>
+      prevNav
+        ? { id: prevNav.id, label: isTR ? prevNav.labelTr : prevNav.labelEn }
+        : null,
+    [prevNav, isTR]
+  );
+  const nextItem = useMemo(
+    () =>
+      nextNav
+        ? { id: nextNav.id, label: isTR ? nextNav.labelTr : nextNav.labelEn }
+        : null,
+    [nextNav, isTR]
+  );
+
+  useEffect(() => {
+    const scroller = scrollContainerRef.current?.closest('.uxu-docs-standalone-root');
+    if (scroller && typeof scroller.scrollTo === 'function') {
+      scroller.scrollTo({ top: 0, behavior: 'auto' });
+    } else if (typeof window !== 'undefined' && typeof window.scrollTo === 'function') {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+  }, [resolvedTopic]);
 
   const handleTopicSelect = (topic: DocsTopicId) => {
     setInternalTopic(topic);
-    setActiveSubId('');
-    setExpandedChapters((prev) => ({ ...prev, [topic]: true }));
+    setMobileOpen(false);
     onTopicChange?.(topic);
   };
 
-  const handleSubItemClick = (chapterId: DocsTopicId, sub: DocSubNavItem) => {
-    if (currentTopic !== chapterId) {
-      handleTopicSelect(chapterId);
-    }
-    setActiveSubId(sub.id);
-    setExpandedChapters((prev) => ({ ...prev, [chapterId]: true }));
-    sub.onSelect?.();
-    window.setTimeout(() => {
-      const el =
-        document.getElementById(sub.id) ??
-        (chapterId === 'page-templates'
-          ? document.getElementById('doc-tpl-stage')
-          : null);
-      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 80);
-  };
-
-  const langOptions = useMemo(
-    () => [
-      { value: 'tr' as const, label: t('lang.trLabel') },
-      { value: 'en' as const, label: t('lang.enLabel') },
-    ],
-    [t]
-  );
-
   return (
-    <div className="uxu-docs-view">
-      <div style={PORTAL_LAYOUT_STYLE} className="uxu-docs-portal-layout">
-        <DocsSidebarNav
-          visibleChapters={visibleChapters}
-          currentTopic={currentTopic}
-          activeSubId={activeSubId}
-          expandedChapters={expandedChapters}
+    <div
+      ref={scrollContainerRef}
+      className={`uxu-apple-docs${standalone ? ' uxu-apple-docs--standalone' : ''}`}
+    >
+      <AppleDocTopbar
+        standalone={standalone}
+        locale={locale}
+        onLocaleChange={setLocale}
+        onToggleMobileMenu={() => setMobileOpen((prev) => !prev)}
+        onNavigate={onNavigate}
+        onOpenCommandPalette={onOpenCommandPalette}
+        onOpenThemeStudio={onOpenThemeStudio}
+      />
+
+      <div className="uxu-apple-docs__container">
+        <AppleDocSidebar
+          categories={DOCS_SIDEBAR_CATEGORIES}
+          activeId={resolvedTopic}
           searchQuery={searchQuery}
           isTR={isTR}
+          mobileOpen={mobileOpen}
           onSearchChange={setSearchQuery}
-          onTopicSelect={handleTopicSelect}
-          onToggleExpand={(id) =>
-            setExpandedChapters((prev) => ({ ...prev, [id]: !prev[id] }))
-          }
-          onSubItemClick={handleSubItemClick}
+          onSelectTopic={handleTopicSelect}
+          onCloseMobile={() => setMobileOpen(false)}
         />
 
-        <div className="uxu-stack-md" style={{ minWidth: 0 }}>
-          <Card
-            variant="tonal"
-            padding="md"
-            eyebrow={isTR ? activeChapter.badgeTr : activeChapter.badgeEn}
-            title={isTR ? activeChapter.titleTr : activeChapter.titleEn}
-            subtitle={isTR ? activeChapter.subtitleTr : activeChapter.subtitleEn}
-            headerIcon={activeChapter.icon}
-            headerAction={
-              <div style={CHAPTER_ACTION_ROW_STYLE}>
-                <SegmentedControl<DocsLocale>
-                  size="sm"
-                  aria-label={t('lang.switcherAriaLabel')}
-                  value={locale}
-                  onChange={setLocale}
-                  options={langOptions}
-                />
-                <Badge tone="primary" size="sm">
-                  {activeChapter.step} / {chapters.length}
-                </Badge>
-              </div>
-            }
-          >
-            {null}
-          </Card>
-
+        <main className="uxu-apple-docs__main">
           <DocsTopicContent
-            currentTopic={currentTopic}
+            topicId={resolvedTopic}
             isTR={isTR}
             docsPageTemplate={docsPageTemplate}
             onTemplateChange={setDocsPageTemplate}
@@ -249,13 +198,13 @@ const ArchitectureDocsViewContent: React.FC<ArchitectureDocsViewProps> = ({
           />
 
           <DocsChapterFooter
-            prevChapter={prevChapter}
-            nextChapter={nextChapter}
+            prevItem={prevItem}
+            nextItem={nextItem}
             isTR={isTR}
             onTopicSelect={handleTopicSelect}
             onSelectComponent={onSelectComponent}
           />
-        </div>
+        </main>
       </div>
     </div>
   );
