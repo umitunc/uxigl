@@ -33,6 +33,7 @@ export * from '../components/composites/Profile';
 export * from '../components/composites/Reports';
 export * from '../components/composites/Analytics';
 export * from '../components/composites/Carousel';
+export * from '../components/composites/QualityModeToggle';
 
 // Providers & Hooks
 export {

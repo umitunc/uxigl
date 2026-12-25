@@ -19,6 +19,7 @@ import { useTheme } from '../../../providers/ThemeProvider';
 import { useToast } from '../../../providers/ToastProvider';
 import { Button, Badge, Tooltip, GoogleIcon } from '../../primitives';
 import { GithubIcon } from '../../brand/GithubIcon';
+import { QualityModeToggle } from '../QualityModeToggle';
 
 interface HeaderNotificationItem {
   id: string;
@@ -262,6 +263,13 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             {resolvedMode === 'dark' ? <GoogleIcon name="light_mode" size={16} /> : <GoogleIcon name="dark_mode" size={16} />}
           </button>
         </Tooltip>
+
+        <QualityModeToggle
+          locale="tr"
+          compact
+          className="uxu-btn uxu-btn--glass uxu-btn--sm"
+          data-testid="topbar-quality-toggle"
+        />
 
         {/* GitHub Repository Link */}
         <Tooltip content="GitHub: umitunc/uxigl">
