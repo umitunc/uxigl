@@ -71,8 +71,10 @@ Tüm 12 yön desteklenir:
 </RichTooltip>
 ```
 
-## Erişilebilirlik (A11y)
+## Erişilebilirlik (A11y) & Portal Davranışı
 
 - Balon `role="tooltip"` ile işaretlenir ve açıkken tetikleyici `aria-describedby` ile bağlanır.
 - `Escape` tuşu açık tooltip'i kapatır.
 - Dekoratif ikon ve ok öğelerinde `aria-hidden="true"` kullanılır.
+- Balon React `createPortal` ile `document.body` üzerine (`position: fixed`, `pointer-events: none`, `z-index: 10060`) taşınır; `overflow: auto/hidden` tablo ve pencere kapsayıcılarında kırpılma veya yatay kaydırma titremesi üretmez.
+- Viewport kenarlarında otomatik yön çevirme (`top ↔ bottom`, `left ↔ right`), `[8px, viewport - size - 8px]` kenar sıkıştırması (clamping) ve tetikleyici merkezini izleyen dinamik ok hizalaması (`--uxu-tt-arrow-offset`) uygulanır; scoped `data-theme` / `.dark` tema bağlamı portal üzerinde korunur.
