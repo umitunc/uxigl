@@ -1,144 +1,88 @@
-# truncgil-uxigl — AI & Developer Integration Contract
+# truncgil-uxigl — AI & Developer Contract
 
-> **uxiGL (`truncgil-uxigl`)** is a modular Liquid Glass & Dynamic Tonal React Design System uniting accessible UI primitives, composite modules, WebGL engines (`SheetGL`, `FileManGL`), and the `OSGL` desktop workspace engine.
-> Portal: https://uxigl.truncgil.com | Repository: https://github.com/umitunc/uxigl | License: MIT
+> **uxiGL (`truncgil-uxigl`)** is a modular React design system featuring Liquid Glass & Dynamic Tonal materials, accessible UI primitives, `SheetGL` DataGrid, `FileManGL` VFS, and the `OSGL` desktop engine.
+> Live: https://uxigl.truncgil.com | Repo: https://github.com/umitunc/uxigl | License: MIT
 
-## Installation & Core Providers
-
-### Smart Parameterized Installation (Recommended)
-Existing apps using `npm install truncgil-uxigl` remain 100% backward-compatible, while profile-based CLI commands and subpath exports ensure 0 KB of unused WebGL/DataGrid/demo code in production browser bundles:
+## Install
 
 ```bash
-# Ultra-light landing page (zero sheetgl / filemangl / @ui-sdk/* download)
+npm install truncgil-uxigl
+```
+
+Profile-based installs (tree-shaken, zero unused WebGL/DataGrid code):
+
+```bash
 npx truncgil-uxigl install --profile=landing
-
-# Core UI only
 npx truncgil-uxigl install --profile=core
-
-# SaaS app (+ optional Liquid Glass)
 npx truncgil-uxigl install --profile=saas --with=liquid-glass
-
-# Enterprise suite (SheetGL + FileManGL + Liquid Glass)
 npx truncgil-uxigl install --profile=enterprise
-
-# OSGL desktop workspace
 npx truncgil-uxigl install --profile=osgl
-
-# Incrementally add modules later
 npx truncgil-uxigl add sheet fileman
 ```
 
-### Subpath Exports (Best Tree-Shaking)
-- `truncgil-uxigl/core` — Primitives, core composites, `ThemeProvider`, `ToastProvider`, tokens & services (zero optional peers)
-- `truncgil-uxigl/landing` — `LandingGLTemplate`, `useInfiniteMarquee` (zero optional peers)
-- `truncgil-uxigl/templates` — 8 enterprise page templates + `LandingGLTemplate`
-- `truncgil-uxigl/theme-studio` — `ThemeStudioDrawer`, `ThemeStudioPanel`, `WorkspaceShellGallery`
-- `truncgil-uxigl/liquid-glass` — WebGL2 Liquid Glass layer & 21 `Glass*` controls (requires `@ui-sdk/core`, `@ui-sdk/react`)
-- `truncgil-uxigl/sheet` — `SheetGLGridAdapter` (requires `sheetgl`)
-- `truncgil-uxigl/fileman` — `FileManGLExplorerAdapter` (requires `filemangl`)
-- `truncgil-uxigl/osgl` — `OSGLApp`, `OSWorkspaceShell`, widgets, `WebGLAuroraCanvas`
-- `truncgil-uxigl/demos` — Full showcase demos (`EnterpriseGLTemplate`, `FlowGLTemplate`, `CargoGLTemplate`, `SynthGLTemplate`, `OSGLTemplate`, `TesseraGLTemplate`)
-- `truncgil-uxigl/styles` — CSS design tokens & stylesheets
+Selective UI copy (copy only needed screens or atomic blocks):
 
-Full installation & profiles guide: `docs/INSTALLATION_AND_PROFILES.md`.
+```bash
+npx truncgil-uxigl list screens
+npx truncgil-uxigl add screen:skillora
+npx truncgil-uxigl add block:nuvesta-filter-rail --dir=src/ui
+```
+
+## Minimal Setup
 
 ```tsx
-import { ThemeProvider, ToastProvider } from 'truncgil-uxigl/core';
+import { ThemeProvider, ToastProvider, Button } from 'truncgil-uxigl/core';
 import 'truncgil-uxigl/styles';
 
-export function Root({ children }: { children: React.ReactNode }) {
+export function App() {
   return (
-    <ThemeProvider>
-      <ToastProvider>{children}</ToastProvider>
+    <ThemeProvider defaultMode="dark">
+      <ToastProvider>
+        <Button variant="filled">Start</Button>
+      </ToastProvider>
     </ThemeProvider>
   );
 }
 ```
 
-## CLI Templates (`npx truncgil-uxigl init --template=<id>` / `create <dir> --template <id>`)
+## Subpath Exports
 
-All 18 supported starter templates in `bin/cli.mjs`:
-- **Landing (zero WebGL/Grid overhead):** `landing`, `livacord`, `dwellio`, `cloudsync`
-- **Core / SaaS:** `flowgl`, `synthgl`, `tesseragl`, `projectprogl`, `adlumegl`, `haldengl`, `plusgapgl`, `contentprogl`, `taskflowgl`
-- **Enterprise:** `enterprisegl`, `cargogl`, `driveprogl`, `havendeskgl`
-- **Desktop OS Engine:** `osgl`
+- `truncgil-uxigl/core` — Primitives, core composites (`Carousel`, `QualityModeToggle`), `ThemeProvider`, `ToastProvider`, tokens, services
+- `truncgil-uxigl/landing` — `LandingGLTemplate`, `useInfiniteMarquee`
+- `truncgil-uxigl/templates` — 8 page templates + `LandingGLTemplate`
+- `truncgil-uxigl/theme-studio` — `ThemeStudioDrawer`, `ThemeStudioPanel`, `WorkspaceShellGallery`
+- `truncgil-uxigl/liquid-glass` — WebGL2 Liquid Glass layer & `Glass*` controls (`@ui-sdk/core`, `@ui-sdk/react`)
+- `truncgil-uxigl/sheet` — `SheetGLGridAdapter` (`sheetgl`)
+- `truncgil-uxigl/fileman` — `FileManGLExplorerAdapter` (`filemangl`)
+- `truncgil-uxigl/osgl` — `OSGLApp`, `OSWorkspaceShell`, widgets, `WebGLAuroraCanvas`
+- `truncgil-uxigl/demos` — Full showcase demos
+- `truncgil-uxigl/styles` — Compiled CSS design tokens & stylesheets
 
-> Note: `init` scaffolds `src/components/UXIWorkspace.tsx` inside an existing React/Vite project. For a brand-new runnable project with `package.json` and `npm run dev`, use `npx truncgil-uxigl create <project-name> --template <id>`.
+## Global Quality / Performance Mode
 
-## Modular Stylesheet Architecture
+- Liquid Glass & WebGL Aurora are controlled globally via `preferences.webglEnabled` in `ThemeProvider` (default `false` for zero idle GPU cost).
+- Drop `<QualityModeToggle />` into any header to switch between `Performance` (`CSS`) and `Quality` (`Liquid Glass + WebGL`) in one click.
 
-- Entrypoint: `src/styles/uxu-tokens.css` (barrel orchestrator exporting 33 domain-specific stylesheets in `src/styles/uxu/`)
-- Consumer import: `import 'truncgil-uxigl/styles';` (bundled into `dist/lib/style.css`)
+## Documentation Routes (`?lang=tr` | `?lang=en`)
 
-## Machine-Readable Context & MCP Integration
+- **Overview:** `/docs/getting-started`, `/docs/theming-tokens`, `/docs/layout-shell`, `/docs/page-templates`, `/docs/cli-shortcuts`
+- **Inputs:** `/docs/button`, `/docs/input`, `/docs/password`, `/docs/textarea`, `/docs/select`, `/docs/checkbox`, `/docs/switch`, `/docs/slider`, `/docs/currency`, `/docs/datepicker`, `/docs/tags`, `/docs/dropzone`
+- **Surfaces & Nav:** `/docs/card`, `/docs/carousel`, `/docs/tabs`, `/docs/segmented`, `/docs/accordion`, `/docs/stepper`, `/docs/sidebar`, `/docs/topheader`
+- **Overlays & Feedback:** `/docs/modal`, `/docs/drawer`, `/docs/popover`, `/docs/tooltip`, `/docs/command`, `/docs/alert`, `/docs/toast`, `/docs/badge`, `/docs/chip`, `/docs/avatar`, `/docs/progress`, `/docs/skeleton`
+- **Data & Modules:** `/docs/statcard`, `/docs/datatable`, `/docs/kanban`, `/docs/calendar`, `/docs/clock`, `/docs/messenger`, `/docs/icons`
+- **Engines:** `/docs/liquid-glass`, `/docs/sheetgl`, `/docs/filemangl`, `/docs/aurora`, `/docs/osgl-workspace`
 
-- Short contract: `llms.txt` (`truncgil-uxigl/llms.txt` / `/llms.txt`)
-- Full bundled docs: `llms-full.txt` (`truncgil-uxigl/llms-full.txt` / `/llms-full.txt`)
-- JSON manifest for MCP/tooling: `mcp/uxigl-manifest.json`
-- Integration guide: `docs/MCP_INTEGRATION.md`
+## Key Component Exports
 
-## Documentation Portal Routes (TR & EN)
+- **Primitives:** `Button`, `Input`, `PasswordInput` (`Password`), `Textarea`, `Select`, `Checkbox`, `Switch`, `Slider`, `CurrencyInput`, `DateTimePickerInput`, `MultiSelectTagInput`, `FileUploadDropzone`, `Alert`, `Badge`, `Chip`, `Avatar`, `AvatarGroup`, `Progress`, `Skeleton`, `Tooltip`, `RichTooltip`, `Popover`, `GoogleIcon`
+- **Composites:** `Card`, `Carousel`, `Tabs`, `SegmentedControl`, `Accordion`, `Stepper`, `Timeline`, `Modal`, `Drawer`, `CommandPalette`, `Sidebar`, `TopHeader`, `QualityModeToggle`, `DataTable`, `Pagination`, `StatCard`, `Analytics`, `Kanban`, `Calendar`, `AnalogDigitalClock`, `Messenger`, `Profile`, `Reports`
+- **Engines:** `SheetGLGridAdapter`, `FileManGLExplorerAdapter`, `WebGLAuroraCanvas`, `OSGLApp`, `OSWorkspaceShell`
 
-Every documentation route supports bilingual rendering via `?lang=tr` (default) and `?lang=en`:
+## Machine-Readable Context
 
-- `/docs/getting-started` — Setup, NPM/CLI installation, `ThemeProvider`, `ToastProvider`, SOLID layers
-- `/docs/form-controls` — Form & action primitives (`Button`, `Input`, `CurrencyInput`, `DateTimePickerInput`, `MultiSelectTagInput`, `FileUploadDropzone`, `Select`, `Textarea`, `Switch`, `Checkbox`, `Slider`, `GoogleIcon`)
-- `/docs/surfaces-navigation` — Surfaces & overlays (`Card`, `SegmentedControl`, `Tabs`, `Accordion`, `Stepper`, `Timeline`, `Modal`, `Drawer`, `Alert`, `CommandPalette`, `TopHeader`, `Sidebar`)
-- `/docs/data-feedback-webgl` — Data & WebGL engines (`Badge`, `Chip`, `Avatar`, `Progress`, `Skeleton`, `Tooltip`, `StatCard`, `DataTable`, `Pagination`, `SheetGLGridAdapter`, `FileManGLExplorerAdapter`, `WebGLAuroraCanvas`)
-- `/docs/layout-shell` — 5 Sidebar navigation architectures (`stacked-vertical`, `standard`, `mini-rail`, `dual-column`, `drawer`) & 8pt responsive grid
-- `/docs/page-templates` — 8 enterprise page templates (`Login`, `Register 2FA`, `Pricing`, `Profile`, `Invoice`, `Kanban`, `Status`, `Settings`) & full app templates
-- `/docs/theming-tokens` — Liquid Glass & Dynamic Tonal materials, 6 seed palettes, live radius (`0px–32px`), font scale, `--uxu-*` CSS tokens
-- `/docs/cli-shortcuts` — `useToast`, `useKeyboardShortcut` (`⌘K`), `RouteService`, CLI doctor & component directory
-- `/docs/osgl-workspace` — OSGL desktop workspace engine (`OSGLApp`, `OSWorkspaceShell`, WASM window manager, folders, Dock, widgets, WebGL wallpapers)
-
-## Modular Markdown Component Guides (`docs/components/`)
-
-For concise, per-component TR/EN Props tables and copy-pasteable examples, read the master index at `docs/COMPONENTS_REFERENCE.md` or individual guides in `docs/components/`:
-
-- **Primitives:** `Button.md`, `Input.md`, `Select.md`, `FormControls.md`, `EnterpriseInputs.md`, `Alert.md`, `BadgeAndChip.md`, `Avatar.md`, `ProgressAndSkeleton.md`, `BrandEmblems.md`
-- **Composites & Layout:** `Card.md`, `ModalAndDrawer.md`, `TabsAndSegmentedControl.md`, `CommandPalette.md`, `LayoutShell.md`, `DataTableAndStatCard.md`, `EnterpriseModules.md`
-- **Engines & Providers:** `WebGLAndAdapters.md`, `LiquidGlass.md`, `ProvidersAndThemeStudio.md` (and `docs/OSGL_GUIDE.md` for OSGL)
-
-## Component Groups
-
-- **Primitives (`src/components/primitives/`):** `Button`, `Input`, `CurrencyInput`, `DateTimePickerInput`, `MultiSelectTagInput`, `FileUploadDropzone`, `Select`, `Textarea`, `Switch`, `Checkbox`, `Slider`, `Badge`, `Chip`, `Avatar`, `Progress`, `Skeleton`, `Tooltip`, `GoogleIcon`.
-- **Composites (`src/components/composites/`):** `Card`, `Modal`, `Drawer`, `Accordion`, `Tabs`, `SegmentedControl`, `CommandPalette`, `Sidebar`, `TopHeader`, `DataTable`, `StatCard`, `Analytics`, `Kanban`, `Calendar`, `Messenger`, `SheetGLGridAdapter`, `FileManGLExplorerAdapter`, `WebGLAuroraCanvas`.
-- **OSGL Desktop Engine (`src/features/osgl/`):** `OSGLApp`, `OSWorkspaceShell`, `Dock`, `TopMenuBar`, `FloatingWindows`, `DesktopFolderTile`, `OSThemeStudioPanel`, built-in widgets.
-
----
-
-## OSGL Turnkey Integration Rules
-
-> When a user asks to "use uxiGL OSGL theme" or "use uxiGL desktop workspace" in any React project, follow these rules strictly so that ALL OSGL capabilities (WASM window manager, folders, Dock, 6 built-in widgets, WebGL wallpapers, Spotlight ⌘K, OS Theme Studio, Global Theme Studio, and Classic Sidebar switching) work out of the box.
-
-### Rule 1: Use `<OSGLApp />` (Turnkey) or `<OSWorkspaceShell />`
-- **NEVER** import only `ThemeProvider` + CSS tokens and claim OSGL is active.
-- **NEVER** use `OSGLTemplate` (it is a static showcase demo).
-- Map the host project's existing pages/routes into an `OSWorkspaceApp[]` array (using `element` or `render`, or `renderWindowContent`), and render:
-
-```tsx
-import { OSGLApp, type OSWorkspaceApp } from 'truncgil-uxigl';
-import 'truncgil-uxigl/styles';
-
-const APPS: OSWorkspaceApp[] = [
-  {
-    id: 'dashboard',
-    label: 'Dashboard',
-    shortLabel: 'Home',
-    googleIcon: 'dashboard',
-    category: 'Workspace',
-    gradient: 'linear-gradient(135deg, #2563eb, #06b6d4)',
-    defaultOpen: true,
-    element: <MyDashboardPage />,
-  },
-];
-
-export function App() {
-  return <OSGLApp apps={APPS} storageScopeKey="my-project-osgl" brandTitle="MyApp" />;
-}
-```
-
-### Rule 2: Zero-Collision Host Extensions
-- To add project-specific desktop widgets alongside the 6 built-in OSGL widgets without losing future `truncgil-uxigl` updates, pass `extraWidgets={[...]}` to `<OSGLApp />` or `<OSWorkspaceShell />`.
-- To add custom brand palettes, pass `extraPalettes` to `ThemeProvider`.
-- All core window physics, drag/resize, WebGL/WASM engines, and Theme Studio updates are inherited automatically on `npm update truncgil-uxigl`.
+- Summary: `llms.txt` (`/llms.txt`)
+- Full docs: `llms-full.txt` (`/llms-full.txt`)
+- Manifest: `mcp/uxigl-manifest.json`
+- Component index: `docs/COMPONENTS_REFERENCE.md`
+- OSGL guide: `docs/OSGL_GUIDE.md`
+- Install & profiles: `docs/INSTALLATION_AND_PROFILES.md`
