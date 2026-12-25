@@ -28,6 +28,7 @@ import 'truncgil-uxigl/styles';
 | :--- | :--- | :--- |
 | [Button.md](./components/Button.md) | `Button` | Standart, toggle, açılır-kapanır, bölünmüş menü ve ikon butonu / Action, toggle, collapsible & split button |
 | [Input.md](./components/Input.md) | `Input`, `applyInputMask` | Maskeli (`phone`, `iban`, `tax-id`, `credit-card`, `date-mask`) metin girişi / Masked & validated text input |
+| [PasswordInput.md](./components/PasswordInput.md) | `PasswordInput`, `Password`, `evaluatePasswordStrength` | Göster/gizle ve güç göstergeli parola girişi / Revealable password field with strength meter |
 | [Select.md](./components/Select.md) | `Select`, `foldTrSearch`, `matchesTrSearch` | Türkçe karakter katlamalı aranabilir açılır liste / Searchable portal dropdown selector |
 | [FormControls.md](./components/FormControls.md) | `Textarea`, `Switch`, `Checkbox`, `Slider` | Çok satırlı metin, anahtar, onay kutusu ve kaydırıcı / Textarea, switch, checkbox & slider primitives |
 | [EnterpriseInputs.md](./components/EnterpriseInputs.md) | `CurrencyInput`, `DateTimePickerInput`, `MultiSelectTagInput`, `FileUploadDropzone` | KDV'li para birimi, tarih/saat, etiket seçici ve dosya yükleyici / B2B currency, date-time, tags & dropzone |
@@ -52,6 +53,7 @@ import 'truncgil-uxigl/styles';
 | Guide | Exported Symbols | TR / EN Özet / Summary |
 | :--- | :--- | :--- |
 | [Card.md](./components/Card.md) | `Card` | `glass`, `tonal`, `elevated`, `outlined` yüzey kartı / Multi-material surface container |
+| [Carousel.md](./components/Carousel.md) | `Carousel` | `snap` ve sonsuz `marquee` modlu erişilebilir karusel / Accessible snap & infinite marquee carousel |
 | [ModalAndDrawer.md](./components/ModalAndDrawer.md) | `Modal`, `Drawer` | WAI-ARIA iletişim kutusu ve 3 yönlü kayan panel / Accessible modal dialog and slide-over drawer |
 | [TabsAndSegmentedControl.md](./components/TabsAndSegmentedControl.md) | `Tabs`, `SegmentedControl`, `Accordion`, `Stepper` | Klavye destekli sekmeler, kapsül seçici, akordeon ve adım sihirbazı / Keyboard-accessible tabs, segmented control, accordion & stepper |
 | [CommandPalette.md](./components/CommandPalette.md) | `CommandPalette` | `⌘K` / `Ctrl+K` Spotlight komut arama modalı / Global Spotlight command search modal |

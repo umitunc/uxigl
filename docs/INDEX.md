@@ -31,9 +31,9 @@ Welcome to the official documentation for **`truncgil-uxigl` (`uxiGL`)** — the
 
 For focused, per-module TypeScript Props tables and copy-pasteable TR/EN examples, see the [full directory](./COMPONENTS_REFERENCE.md) or jump directly to key guides:
 
-- **Core Primitives:** [Button](./components/Button.md) · [Input](./components/Input.md) · [Select](./components/Select.md) · [FormControls](./components/FormControls.md) · [EnterpriseInputs](./components/EnterpriseInputs.md)
+- **Core Primitives:** [Button](./components/Button.md) · [Input](./components/Input.md) · [PasswordInput](./components/PasswordInput.md) · [Select](./components/Select.md) · [FormControls](./components/FormControls.md) · [EnterpriseInputs](./components/EnterpriseInputs.md)
 - **Feedback & Display:** [Alert](./components/Alert.md) · [BadgeAndChip](./components/BadgeAndChip.md) · [Avatar](./components/Avatar.md) · [ProgressAndSkeleton](./components/ProgressAndSkeleton.md)
-- **Surfaces & Overlays:** [Card](./components/Card.md) · [ModalAndDrawer](./components/ModalAndDrawer.md) · [TabsAndSegmentedControl](./components/TabsAndSegmentedControl.md) · [CommandPalette](./components/CommandPalette.md)
+- **Surfaces & Overlays:** [Card](./components/Card.md) · [Carousel](./components/Carousel.md) · [ModalAndDrawer](./components/ModalAndDrawer.md) · [TabsAndSegmentedControl](./components/TabsAndSegmentedControl.md) · [CommandPalette](./components/CommandPalette.md)
 - **Layout & Data:** [LayoutShell](./components/LayoutShell.md) · [DataTableAndStatCard](./components/DataTableAndStatCard.md) · [EnterpriseModules](./components/EnterpriseModules.md) · [LandingGLTemplate](./components/LandingGLTemplate.md)
 - **WebGL, Liquid Glass & Providers:** [WebGLAndAdapters](./components/WebGLAndAdapters.md) · [LiquidGlass](./components/LiquidGlass.md) · [ProvidersAndThemeStudio](./components/ProvidersAndThemeStudio.md) · [BrandEmblems](./components/BrandEmblems.md)
 
@@ -53,4 +53,8 @@ When running the application (`npm run dev` or at `https://uxigl.truncgil.com`),
 | `/docs/page-templates` | **6. 8 Hazır Kurumsal Sayfa Şablonu** (`Login`, `2FA`, `Pricing`, `Profile`, `Invoice`, `Kanban`, `Status`, `Settings`) |
 | `/docs/theming-tokens` | **7. Tema Motoru, Yüzey Materyalleri & CSS Tokenları** |
 | `/docs/cli-shortcuts` | **8. 5 Yönlü Toast Bildirim Motoru, Kısayollar & Servisler** (`useToast`, `⌘K`, `RouteService`) |
-| `/docs/osgl-workspace` | **9. OSGL Masaüstü Motoru** (`OSGLApp`, `OSWorkspaceShell`, Folders, Dock, Widgets, Wallpapers) |
+| `/docs/osgl-workspace` | **OSGL** (`OSGLApp`, `OSWorkspaceShell`, Folders, Dock, Widgets, Wallpapers) |
+| `/docs/button` · `/docs/input` · `/docs/password` · `/docs/slider` | **Inputs** (`Button`, `Input`, `Password`, `Textarea`, `Select`, `Checkbox`, `Switch`, `Slider`, `Currency`, `DatePicker`, `Tags`, `Dropzone`) |
+| `/docs/card` · `/docs/carousel` · `/docs/tabs` · `/docs/sidebar` | **Surfaces & Nav** (`Card`, `Carousel`, `Tabs`, `Segmented`, `Accordion`, `Stepper`, `Sidebar`, `TopHeader`) |
+| `/docs/modal` · `/docs/drawer` · `/docs/toast` · `/docs/badge` | **Overlays & Feedback** (`Modal`, `Drawer`, `Popover`, `Tooltip`, `Command`, `Alert`, `Toast`, `Badge`, `Chip`, `Avatar`, `Progress`, `Skeleton`) |
+| `/docs/statcard` · `/docs/datatable` · `/docs/sheetgl` · `/docs/filemangl` | **Data, Modules & Engines** (`StatCard`, `DataTable`, `Kanban`, `Calendar`, `Clock`, `Messenger`, `Icons`, `Liquid Glass`, `SheetGL`, `FileManGL`, `Aurora`) |

@@ -240,6 +240,27 @@ npx truncgil-uxigl add sheet fileman
 npx truncgil-uxigl profiles
 ```
 
+### Seçici Ekran & Atomik Blok Ekleme (`list` & `add screen:/block:`)
+
+Tüm demoları projeye dahil etmek yerine **yalnızca beğendiğiniz ekranları veya tekil alt blokları** kaynak kodu olarak kendi projenize kopyalayabilirsiniz (import yolları otomatik olarak `truncgil-uxigl/core` biçimine dönüştürülür):
+
+```bash
+# Kullanılabilir 19 ekranı ve 107 atomik bloğu listele
+npx truncgil-uxigl list screens
+npx truncgil-uxigl list blocks skillora
+
+# Yalnızca Skillora ekranını kopyala (diğer demolar 0 KB)
+npx truncgil-uxigl add screen:skillora
+
+# Yalnızca belirli alt blokları özel klasöre kopyala
+npx truncgil-uxigl add block:skillora-calendar-panel block:nuvesta-filter-rail --dir=src/ui
+
+# Değişiklik yapmadan kopyalanacak dosyaları önizle
+npx truncgil-uxigl add screen:nuvesta --dry-run
+```
+
+Ayrıntılı mimari prensipler için bkz: [Ölçeklenebilir Demo Mimarisi & Seçici UI Registry Rehberi](./SCALABLE_DEMOS_AND_UI_REGISTRY.md).
+
 ---
 
 ## 4. Modüler Alt Yol (Subpath Exports) Haritası
@@ -337,6 +358,7 @@ import 'truncgil-uxigl/styles';
 | :--- | :--- | :--- |
 | [Button.md](./components/Button.md) | `Button` | Standart, toggle, açılır-kapanır, bölünmüş menü ve ikon butonu / Action, toggle, collapsible & split button |
 | [Input.md](./components/Input.md) | `Input`, `applyInputMask` | Maskeli (`phone`, `iban`, `tax-id`, `credit-card`, `date-mask`) metin girişi / Masked & validated text input |
+| [PasswordInput.md](./components/PasswordInput.md) | `PasswordInput`, `Password`, `evaluatePasswordStrength` | Göster/gizle ve güç göstergeli parola girişi / Revealable password field with strength meter |
 | [Select.md](./components/Select.md) | `Select`, `foldTrSearch`, `matchesTrSearch` | Türkçe karakter katlamalı aranabilir açılır liste / Searchable portal dropdown selector |
 | [FormControls.md](./components/FormControls.md) | `Textarea`, `Switch`, `Checkbox`, `Slider` | Çok satırlı metin, anahtar, onay kutusu ve kaydırıcı / Textarea, switch, checkbox & slider primitives |
 | [EnterpriseInputs.md](./components/EnterpriseInputs.md) | `CurrencyInput`, `DateTimePickerInput`, `MultiSelectTagInput`, `FileUploadDropzone` | KDV'li para birimi, tarih/saat, etiket seçici ve dosya yükleyici / B2B currency, date-time, tags & dropzone |
@@ -351,6 +373,8 @@ import 'truncgil-uxigl/styles';
 | [BadgeAndChip.md](./components/BadgeAndChip.md) | `Badge`, `Chip` | Durum rozeti (opsiyonel `marquee`) ve etkileşimli filtre yongası / Status badge and interactive filter chip |
 | [Avatar.md](./components/Avatar.md) | `Avatar`, `AvatarGroup` | Görsel/baş harf avatarı, çevrimiçi durum ve `+N` yığılmış grup / User avatar, presence & stacked group |
 | [ProgressAndSkeleton.md](./components/ProgressAndSkeleton.md) | `Progress`, `Skeleton`, `Tooltip` | Doğrusal/dairesel ilerleme, parıltılı iskelet ve kısayol ipucu / Progress, shimmer skeleton & tooltip |
+| [Tooltip.md](./components/Tooltip.md) | `Tooltip`, `RichTooltip` | 12 yönlü, yön oklu, kısayol rozetli ve zengin ipucu balonu / 12-direction, arrowed & rich tooltip |
+| [Popover.md](./components/Popover.md) | `Popover`, `PopoverHeader`, `PopoverTitle`, `PopoverDescription`, `PopoverBody`, `PopoverFooter`, `PopoverAction` | 12 yönlü, click/hover/focus tetiklemeli etkileşimli açılır panel / 12-direction interactive popover |
 
 ---
 
@@ -359,6 +383,7 @@ import 'truncgil-uxigl/styles';
 | Guide | Exported Symbols | TR / EN Özet / Summary |
 | :--- | :--- | :--- |
 | [Card.md](./components/Card.md) | `Card` | `glass`, `tonal`, `elevated`, `outlined` yüzey kartı / Multi-material surface container |
+| [Carousel.md](./components/Carousel.md) | `Carousel` | `snap` ve sonsuz `marquee` modlu erişilebilir karusel / Accessible snap & infinite marquee carousel |
 | [ModalAndDrawer.md](./components/ModalAndDrawer.md) | `Modal`, `Drawer` | WAI-ARIA iletişim kutusu ve 3 yönlü kayan panel / Accessible modal dialog and slide-over drawer |
 | [TabsAndSegmentedControl.md](./components/TabsAndSegmentedControl.md) | `Tabs`, `SegmentedControl`, `Accordion`, `Stepper` | Klavye destekli sekmeler, kapsül seçici, akordeon ve adım sihirbazı / Keyboard-accessible tabs, segmented control, accordion & stepper |
 | [CommandPalette.md](./components/CommandPalette.md) | `CommandPalette` | `⌘K` / `Ctrl+K` Spotlight komut arama modalı / Global Spotlight command search modal |
@@ -380,6 +405,9 @@ import 'truncgil-uxigl/styles';
 | [DataTableAndStatCard.md](./components/DataTableAndStatCard.md) | `DataTable`, `Pagination`, `StatCard` | Sıfır WebGL semantik veri tablosu, sayfalama ve KPI kartı / Semantic HTML table, pagination & sparkline KPI card |
 | [EnterpriseModules.md](./components/EnterpriseModules.md) | `Calendar`, `Messenger`, `Kanban`, `Profile`, `Reports`, `Analytics`, `AnalogDigitalClock` | 7 hazır çift dilli (`tr`/`en`) kurumsal uygulama modülü / 7 turnkey bilingual enterprise modules |
 | [LandingGLTemplate.md](./components/LandingGLTemplate.md) | `LandingGLTemplate` | Sıfır WebGL/Grid yüklü modüler ürün açılış sayfası şablonu / Zero-WebGL-overhead modular landing page template |
+| [SkilloraGLDemo.md](./components/SkilloraGLDemo.md) | `SkilloraGLDemo` | Sıcak editoryal stüdyo öğrenme paneli demosu / Warm editorial studio learning dashboard demo |
+| [NuvestaGLDemo.md](./components/NuvestaGLDemo.md) | `NuvestaGLDemo` | 3 kolonlu modern emlak pazaryeri ve konut keşif arayüzü / 3-column modern real estate marketplace demo |
+| [IsoGL.md](./components/IsoGL.md) | `IsoGLDemo` | Domain-Driven WebGL izometrik modüler masaüstü ve komut merkezi / Domain-Driven WebGL isometric modular desktop |
 
 ---
 
@@ -765,13 +793,15 @@ export function ButtonExample() {
 | `collapsible` / `expanded` / `onExpandChange` | `boolean` / `boolean` / `(expanded: boolean) => void` | `false` | Açılır-kapanır chevron modu (`aria-expanded`) / Collapsible chevron mode (`aria-expanded`) |
 | `splitAction` / `splitItems` / `onSplitSelect` | `boolean` / `SplitButtonMenuItem[]` / `(id: string) => void` | `false` | Birincil eylem + ek menü tetikleyicisi / Primary action with attached dropdown menu |
 | `statusDot` / `badgeCount` | `boolean` / `number \| string` | `false` | Durum noktası veya sayaç rozeti / Live status dot or counter badge |
-| `disableLiquidGlass` | `boolean` | `false` | Kalite Modu açıkken WebGL2 Liquid Glass köprüsünü devre dışı bırakır / Opts out of WebGL2 Liquid Glass bridge |
+| `liquidGlass` | `boolean` | `false` | Kalite Modu açıkken bu buton için WebGL2 Liquid Glass yüzeyini etkinleştirir (hero/CTA butonları için önerilir) / Opts in to WebGL2 Liquid Glass surface when Kalite Modu is active (recommended for hero/CTA buttons) |
+| `disableLiquidGlass` | `boolean` | `false` | `liquidGlass={true}` olsa bile WebGL2 Liquid Glass köprüsünü devre dışı bırakır / Opts out of WebGL2 Liquid Glass bridge even when `liquidGlass` is enabled |
 
 ## Erişilebilirlik & Notlar / Accessibility & Notes
 
 - **TR / EN:** `iconOnly` kullanıldığında mutlaka açıklayıcı bir `aria-label` verin / Always provide an explicit `aria-label` when using `iconOnly`.
 - **TR / EN:** `toggleable` otomatik olarak `aria-pressed`, `collapsible` ise `aria-expanded` durumunu yönetir / `toggleable` manages `aria-pressed` and `collapsible` manages `aria-expanded` automatically.
 - **TR / EN:** `loading={true}` durumunda `aria-busy="true"` ayarlanır ve çift tıklamalar engellenir / Sets `aria-busy="true"` while loading to prevent duplicate submissions.
+- **TR / EN:** Performans için standart `<Button>` varsayılan olarak hafif CSS (`.uxu-btn`) ile çizilir; WebGL2 sıvı cam efektini yalnızca öne çıkan butonlarda `liquidGlass` prop'u ile açın / Standard `<Button>` renders as lightweight CSS by default for high FPS; opt in with `liquidGlass` only on prominent hero/CTA buttons.
 
 
 
@@ -833,6 +863,73 @@ export function CardExample() {
 
 - **TR / EN:** Dekoratif `headerIcon` ikonlarında `aria-hidden="true"` kullanın / Mark decorative `headerIcon` elements with `aria-hidden="true"`.
 - **TR / EN:** Tema motorundaki (`ThemeProvider`) köşe yarıçapı, cam yoğunluğu ve karanlık/aydınlık kontrast tokenlarına otomatik uyum sağlar / Automatically adapts to `ThemeProvider` border-radius, glass intensity, and dark/light contrast tokens.
+
+
+
+---
+
+<!-- SOURCE: docs/components/Carousel.md -->
+
+# Carousel
+
+**TR:** `snap` (kesikli slayt geçişi) ve `marquee` (sonsuz kayan şerit) modlarını destekleyen, klavye navigasyonlu, erişilebilir ve Light/Dark tema uyumlu karusel bileşeni.  
+**EN:** Accessible, theme-aware carousel supporting both discrete `snap` slide navigation and infinite `marquee` scrolling powered by `useInfiniteMarquee`.
+
+```tsx
+import { Carousel } from 'truncgil-uxigl';
+```
+
+## Kullanım / Usage
+
+```tsx
+import { Carousel } from 'truncgil-uxigl';
+
+const slides = [
+  { id: '1', badge: 'New', title: 'Glass Surfaces', subtitle: 'Translucent Apple HIG layers' },
+  { id: '2', badge: 'Core', title: 'Tonal Depth', subtitle: 'Material You semantic tokens' },
+  { id: '3', badge: 'Motion', title: 'Spring Physics', subtitle: 'Reduced-motion aware transitions' },
+];
+
+export function CarouselExample() {
+  return (
+    <Carousel
+      items={slides}
+      mode="snap"
+      variant="glass"
+      slidesPerView={1}
+      loop
+      showArrows
+      showDots
+      ariaLabel="Feature highlights"
+    />
+  );
+}
+```
+
+## Props
+
+| Prop | Type | Default | TR / EN Açıklama / Description |
+| :--- | :--- | :--- | :--- |
+| `items` | `CarouselSlideItem[]` | `undefined` | Yapılandırılmış slayt verileri (`id`, `title`, `subtitle`, `badge`, `media`, `content`) / Structured slide items |
+| `children` | `ReactNode` | `undefined` | `items` verilmediğinde kullanılan özel slayt öğeleri / Custom slide nodes used when `items` is omitted |
+| `mode` | `'snap' \| 'marquee'` | `'snap'` | Kesikli slayt geçişi veya sonsuz kayan şerit / Discrete snap navigation or infinite marquee strip |
+| `variant` | `'glass' \| 'tonal' \| 'elevated' \| 'outlined'` | `'glass'` | Slayt kart yüzeyi materyal varyantı / Slide card surface variant |
+| `slidesPerView` | `1 \| 2 \| 3` | `1` | `snap` modunda görünür slayt sayısı / Number of visible slides in `snap` mode |
+| `gap` | `number` | `16` | Slaytlar arası boşluk (px) / Spacing between slides in px |
+| `loop` | `boolean` | `true` | `snap` modunda başa/sona döngü / Wraps navigation at slide edges |
+| `showArrows` | `boolean` | `true` | Önceki/sonraki ok düğmelerini gösterir / Shows prev/next arrow buttons |
+| `showDots` | `boolean` | `true` | `snap` modunda nokta göstergelerini gösterir / Shows dot indicators in `snap` mode |
+| `autoPlayMs` | `number` | `0` | Otomatik geçiş süresi (ms, `0` kapalı) / Auto-advance interval in ms (`0` disabled) |
+| `marqueeSpeedPxPerSec` | `number` | `36` | `marquee` modu hızı (px/sn) / Scroll speed in px/s for `marquee` mode |
+| `activeIndex` | `number` | `undefined` | Kontrollü aktif slayt indeksi / Controlled active slide index |
+| `onSlideChange` | `(index: number) => void` | `undefined` | Aktif slayt değişim geri çağrısı / Active slide change callback |
+| `ariaLabel` | `string` | `'Carousel'` | Bölge erişilebilir etiketi / Accessible `role="region"` label |
+
+## Erişilebilirlik & Notlar / Accessibility & Notes
+
+- **TR / EN:** Kök kapsayıcı `role="region"`, `aria-roledescription="carousel"` kullanır ve `ArrowLeft` / `ArrowRight` klavye tuşlarıyla gezinme sunar / Root uses `role="region"`, `aria-roledescription="carousel"`, and supports `ArrowLeft` / `ArrowRight` keyboard navigation.
+- **TR / EN:** `marquee` modunda 3 kopya (`[0, 1, 2]`) render edilir; klon kopyalar (`copyIdx !== 1`) `aria-hidden="true"` ve `tabIndex={-1}` olarak işaretlenir / In `marquee` mode, 3 copies are rendered and clones (`copyIdx !== 1`) are marked `aria-hidden="true"` with `tabIndex={-1}`.
+- **TR / EN:** `autoPlayMs`, hover, focus ve `prefers-reduced-motion` durumlarında otomatik duraklar / Autoplay pauses on hover, focus, and `prefers-reduced-motion`.
 
 
 
@@ -1281,6 +1378,104 @@ export function InputExample() {
 
 ---
 
+<!-- SOURCE: docs/components/IsoGL.md -->
+
+# IsoGL — WebGL İzometrik İşletim Sistemi (Isometric OSGL)
+
+**IsoGL**, `OSGL` masaüstü deneyimini 3B **WebGL izometrik ızgara** üzerine taşıyan, **Domain-Driven Design (DDD)** ve **SOLID** prensipleriyle tasarlanmış yenilikçi işletim sistemi kabuğudur.
+
+## Merkez İzometrik Uygulama Logosu (Default Brand Logo Hub)
+
+IsoGL'de inşa edilen her uygulama, haritanın tam merkezinde (`gx: 0, gy: 0`, `span: 2`, `isNexus: true`) konumlanan **3B izometrik bir uygulama logosu** etrafında organize olur. Sistemdeki tüm modüller (Analytics, SheetGL, FileManGL, Products, Orders, Users, Forms, UI Components, Calendar, Messages, Kanban, Reports) doğrudan bu merkez logoya bağlıdır.
+
+- **Varsayılan Görüntü:** Herhangi bir `brandLogo` prop'u verilmediğinde `uxiGL` resmi 3B izometrik logosu (`/demos/isogl/sprites/iso-uxigl-logo.png`) varsayılan olarak ekrana gelir.
+- **Tek Kaynaktan Yönetim:** `brandLogo` yapılandırması aynı anda 3 katmanı besler:
+  1. **WebGL İzometrik Sahne Merkezi (`isNexus`):** Haritanın kalbindeki silinemez merkez düğüm (tüm veri/iş akışı hatlarının bağlandığı ana çekirdek).
+  2. **İzometrik Giriş Sayfası (`IsoLoginGate`):** Kaide üzerinde süzülen 3B logo, uygulama adı ve alt başlık.
+  3. **Üst HUD Barı (`IsoTopHud`):** Sol üst marka logosu ve uygulama başlığı.
+- **Kendi Uygulamanız İçin Görsel Standardı:**
+  - Format: `512×512` şeffaf arka planlı RGBA `.png`
+  - Kamera açısı: `2:1` ortografik izometrik projeksiyon (`30°`)
+  - Kompozisyon: Merkeze hizalı, kenarlardan güvenli boşluk bırakılmış 3B izometrik kaide/heykel formu
+
+```mermaid
+flowchart TD
+    Hub["Merkez 3B İzometrik Logo (uxiGL / Custom App Core)"]
+    Hub --> Analytics["Analytics (KPI)"]
+    Hub --> SheetGL["SheetGL (Grid)"]
+    Hub --> FileManGL["FileManGL (VFS)"]
+    Hub --> UIKit["UI Components & Forms"]
+    Hub --> Commerce["Products & Orders"]
+    Hub --> Collab["Users, Calendar, Messages, Kanban & Reports"]
+```
+
+## Mimari Katmanlar
+
+1. **Flagship `uxiGL OS` Blueprint (`uxigl-os`):** Merkezdeki `uxiGL` 3B izometrik logo çekirdeği (`CORE-00`, `2×2`) etrafında `Analytics`, `SheetGL`, `FileManGL`, `Products`, `Orders`, `Users`, `Forms`, `UI Components`, `Calendar`, `Messages`, `Kanban` ve `Reports` modülleri `512×512` 3B izometrik PNG objeler olarak yer alır; hepsi canlı bağlantı hatlarıyla merkez logoya bağlıdır ve tıklandığında gerçek **uxiGL / OSGL** uygulamalarını açar.
+2. **Domain & Çoklu Grid Boyutu (`domain/`):** Her modül `1×1`, `2×2` veya `3×3` izometrik kare kaplayabilir (`span`). Sağ tık bağlam menüsü (`IsoContextMenu`) ile modüller büyütülüp küçültülebilir veya boş alana sağ tıklayarak tüm harita grid alanı dinamik olarak genişletilip daraltılabilir.
+3. **Sıfır-Bağımlılık WebGL Motoru (`engine/`):** WebGL2/WebGL1 (+ Canvas2D fallback), 2:1 izometrik projeksiyon, hem yerleşik `IsoSpriteKey` hem özel `spriteSrc` URL desteği (`IsoTextureLoader`), çoklu kare derinlik sıralaması, akan bağlantı hatları ve masaüstü + mobil swipe/pinch-to-zoom.
+4. **OSGL Pencere & Widget Entegrasyonu (`adapters/` & `IsoGLDemo.tsx`):** `adaptFacilitiesToOSApps` üzerinden doğrudan **OSGL `FloatingWindows`**, **`useWindowManager`**, **`MobileActiveSheet`** ve canlı **`DesktopWidgets`** (Saat, KPI, Sistem vb.) kullanılır.
+5. **Kalite (Varsayılan — Liquid Glass v4) ve Performans Modu Mimarisi (`IsoLoginGate`, `IsoBuildDock`, `IsoTopHud`, `IsoSettingsPopover`, `isogl.glass.css`):**
+   - **Kalite Modu (varsayılan):** `LiquidGlassProvider` + `GlassSurfaceProvider surface="hybrid"` aktif açılır ve tüm etkileşimli kontroller resmi `liquid-glass` bileşenleriyle render edilir:
+     - Giriş ekranı: `GlassInput` (e-posta & parola), `GlassCheckbox` (Oturumu açık tut), `GlassButton` (Giriş Yap / Passkey), `GlassButtonGroup` (tema & mod geçişi).
+     - Alt Dock: `GlassTabBar` (`surface="hybrid" lens="frosted"` sürüklenebilir inşa kataloğu), `GlassTabs` (kayan lensli `Seç / Taşı / Bağla / İnşa` araçları), `GlassButtonGroup` (yakınlaştır/uzaklaştır) ve `GlassButton` (küçültülen pencere hapları).
+     - Üst HUD & Ayarlar: `GlassTabs` (domain şablonu, etiket modu, tema, grafik modu), `GlassSwitch` (OSGL Widget'ları) ve `GlassButtonGroup` (aksiyonlar & ızgara boyutu).
+   - **WebGL Tampon Koruma & Açık Mod Beyaz Fallback (`glass-backdrop-fallback.ts`, `IsoWebGLRenderer.ts`):** `preserveDrawingBuffer: true` ve ilk kare senkron çizimiyle Liquid Glass kapsülleri canlı izometrik haritayı doğru örnekler; herhangi bir okuma/hesaplama yapılamadığında açık modda gri yerine saf beyaz (`#ffffff`) fallback kullanılır.
+   - **Performans Modu:** Üst HUD, giriş ekranı veya Görünüm Ayarları üzerinden tek tıkla geçilir (veya `prefers-reduced-motion` aktifse otomatik seçilir); tüm kontroller sıfır WebGL2 maliyetli hafif CSS/native varyantlarına döner.
+6. **İzometrik 3B Giriş Sayfası (`IsoLoginGate.tsx` & `isogl.login.css`):** Merkez 3B izometrik uygulama logosu, e-posta/parola doğrulama, Passkey hızlı giriş ve Light/Dark tema desteği sunar.
+
+## Kullanım / Usage (Props-First & DDD)
+
+```tsx
+import { IsoGLDemo } from 'truncgil-uxigl/demos';
+
+// 1) Varsayılan uxiGL İzometrik İşletim Sistemi (merkezde varsayılan uxiGL 3B logosu)
+<IsoGLDemo />
+
+// 2) Kendi uygulamanızın 3B izometrik logosuyla özelleştirme
+<IsoGLDemo
+  brandLogo={{
+    name: 'Acme OS',
+    subtitle: 'Acme Kurumsal İzometrik Operasyon Merkezi',
+    src: '/assets/acme-iso-logo.png',
+  }}
+/>
+
+// 3) Özel Domain Blueprint + Özel Logo + Özel Modül İçeriği
+<IsoGLDemo
+  blueprint={myCustomBlueprint}
+  brandLogo={{ name: 'FabrikaOS', src: '/assets/fabrika-iso.png' }}
+  skipLogin
+  renderModuleContent={(facility, activeModule) => (
+    <MyDomainModuleView facility={facility} module={activeModule} />
+  )}
+/>
+```
+
+## Props (`IsoGLDemoProps`)
+
+| Prop | Tip | Varsayılan | Açıklama |
+| :--- | :--- | :--- | :--- |
+| `brandLogo` | `IsoBrandLogoConfig` | `uxiGL` (`/demos/isogl/sprites/iso-uxigl-logo.png`) | Merkez 3B izometrik uygulama logosu, adı ve alt başlığı |
+| `blueprint` | `IsoBlueprint` | — | Özel domain şablonu (verilmezse yerleşik şablonlar kullanılır) |
+| `initialBlueprintId` | `string` | `'uxigl-os'` | Başlangıç şablonu (`'uxigl-os'` \| `'industrial-erp'` \| `'campus-erp'`) |
+| `skipLogin` | `boolean` | `false` | Giriş ekranını atlayıp haritayı doğrudan açar |
+| `defaultLabelVisibility` | `'hover' \| 'always' \| 'hidden'` | `'hover'` | Harita üzerindeki modül etiketlerinin görünürlük modu |
+| `renderModuleContent` | `(facility, mod) => ReactNode` | — | Pencere gövdesini özel domain bileşeniyle doldurur |
+
+### `IsoBrandLogoConfig`
+
+| Alan | Tip | Varsayılan | Açıklama |
+| :--- | :--- | :--- | :--- |
+| `name` | `string` | `'uxiGL'` | Merkez düğüm, giriş ekranı ve HUD marka adı |
+| `subtitle` | `string` | `activeBlueprint.title` | İzometrik giriş ekranı alt başlığı |
+| `src` | `string` | `'/demos/isogl/sprites/iso-uxigl-logo.png'` | Özel 3B izometrik şeffaf PNG URL'si |
+| `spriteKey` | `IsoSpriteKey` | `'iso-uxigl-logo'` | Yerleşik izometrik sprite anahtarı |
+
+
+
+---
+
 <!-- SOURCE: docs/components/LandingGLTemplate.md -->
 
 # LandingGLTemplate
@@ -1573,6 +1768,7 @@ import { GlassExpandButton } from 'truncgil-uxigl';
 
 ## Erişilebilirlik & Notlar / Accessibility & Notes
 
+- **TR / EN:** Performans için standart `<Button>` bileşeni varsayılan olarak hafif CSS ile çizilir ve `liquidGlass` prop'u ile opt-in olarak WebGL2 cam yüzeyine geçer; `GlassButton` doğrudan kullanımında `optics={{ cursorLight: false }}` ile fare hareketinde yeniden çizim maliyeti kapatılabilir / For high frame rates, standard `<Button>` uses lightweight CSS by default and opts into WebGL2 via `liquidGlass`; direct `<GlassButton>` also supports `optics` (e.g. `cursorLight: false`).
 - **TR / EN:** WebGL2 desteklenmeyen ortamlarda (`jsdom`, eski GPU veya `active={false}`) standart `Button`, `Switch`, `Checkbox`, `Slider`, `Badge` ve `SegmentedControl` otomatik olarak hafif CSS sürümüne düşer / Core primitives gracefully fall back to lightweight CSS surfaces when WebGL2 is unavailable or `active={false}`.
 - **TR / EN:** `GlassButton` ve `GlassTabs` etkileşim ve klavye davranışlarını `@ui-sdk/core` ve `@ui-sdk/react` üzerinden alır / `GlassButton` and `GlassTabs` delegate accessible interaction behavior to `@ui-sdk/react`.
 
@@ -1665,6 +1861,204 @@ export function ModalAndDrawerExample() {
 
 - **TR / EN:** Güvenlik gereği `Modal`'da `closeOnBackdrop` ve `closeOnEscape` varsayılan olarak `false`'tur; kritik olmayan iletişim kutularında açıkça `true` verin / `Modal` defaults `closeOnBackdrop` and `closeOnEscape` to `false` to prevent accidental dismissal of forms.
 - **TR / EN:** Hem `Modal` hem `Drawer` açıkken sayfa arka plan kaydırmasını kilitler ve kapanınca temizler / Both components lock body scroll while open and restore it cleanly on close/unmount.
+- **TR / EN:** `Modal`, `Drawer` ve `ThemeStudioDrawer` ortak `OverlayCloseButton` bileşenini kullanır: Kalite Modunda (`useLiquidGlassActive() === true`) kırmızı dairesel `material="tinted"` `GlassButton` (`data-glass-host`, `data-uxu-glass-close="true"`, 36×36px), Performans Modunda (`useLiquidGlassActive() === false`) ise sıfır `<canvas>` içeren aynı görünümlü native `<button>` (`data-uxu-glass-close="false"`) render edilir / `Modal`, `Drawer`, and `ThemeStudioDrawer` share `OverlayCloseButton`, rendering a 36×36px circular crimson `material="tinted"` `GlassButton` (`data-glass-host`, `data-uxu-glass-close="true"`) in Quality Mode and a zero-`<canvas>` native `<button>` (`data-uxu-glass-close="false"`) with identical crimson styling in Performance Mode.
+
+
+
+---
+
+<!-- SOURCE: docs/components/NuvestaGLDemo.md -->
+
+# NuvestaGLDemo
+
+`NuvestaGLDemo` is a 3-column modern real estate marketplace and property discovery interface built inside `uxiGL`, featuring full Light/Dark theme support, multi-facet filtering with a price histogram, featured & grid/list property feeds, an interactive right-hand property inspector with photo gallery thumbnails, a vector neighborhood map card with layer toggles (`All`, `Transit`, `Comps`), and a lease & cost snapshot.
+
+## Kullanım / Usage
+
+```tsx
+import { NuvestaGLDemo } from './src/features/demos/NuvestaGLDemo';
+
+export function App() {
+  return <NuvestaGLDemo />;
+}
+```
+
+## Props
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `onNavigate` | `(sectionId: string, subItemId?: string) => void` | No | Optional navigation callback when integrating inside a host shell. |
+
+## Architecture
+
+Located under `src/features/demos/nuvesta/`:
+
+- `nuvestaTypes.ts` — Shared TypeScript interfaces and union types.
+- `nuvestaData.ts` — Curated listings, filter metadata, reviews, advisor details, and map pins.
+- `nuvesta.theme.css` — Light & Dark CSS custom properties (`--nv-*`), button styles, and focus rings.
+- `nuvesta.layout.css` — Sticky topbar, 3-column shell grid, and responsive breakpoints (`1280px`, `1080px`, `860px`, `520px`).
+- `nuvesta.filters.css` — Custom filter cards, checkboxes, price histogram, slider, size chips, and verified switch.
+- `nuvesta.cards.css` — Feed header, featured horizontal residence card, 2-column grid / list cards, and pagination.
+- `nuvesta.detail.css` — Right inspector hero gallery, thumbnails, price box, tabs, advisor card, interactive map, and lease snapshot.
+- `NuvestaTopbar.tsx` — Brand header, `Buy` / `Rent` / `Favorites` mode selector, search input, Light/Dark toggle, and user profile chip.
+- `NuvestaFilterRail.tsx` — Location, Price Range (presets + histogram + slider), Size & Rooms, Type of Place, Amenities, and Verified Listings switch.
+- `NuvestaFeaturedCard.tsx` — Highlighted horizontal property card with `Selected · Verified` badges and 3D Tour indicator.
+- `NuvestaPropertyCard.tsx` — Grid/List residence card with favorite toggle, rating pill, and `Details →` action.
+- `NuvestaMapCard.tsx` — Interactive SVG neighborhood map with `All` / `Transit` / `Comps` layers, zoom controls, and walk-time badges.
+- `NuvestaDetailPanel.tsx` — Hero gallery switcher, price box, `Overview` / `Reviews` / `About` tabs, advisor card, `Schedule Tour` / `Order Now` CTAs, map preview, and lease snapshot.
+
+## Theme Integration
+
+`NuvestaGLDemo` consumes `resolvedMode` and `setMode` from `ThemeProvider` (`useTheme()`), and honors `?theme=light` / `?theme=dark` query string overrides for direct preview rendering.
+
+## Interactive Behaviors
+
+- Switching `Buy`, `Rent`, and `Favorites` updates the residence feed dynamically.
+- Multi-facet filtering combines Location checkboxes, Price Range presets/slider, Beds/Baths pills, Min/Max Sq ft, Place Type, Amenities, Verified switch, and live search text.
+- Clicking any property card updates the right-hand inspector gallery, pricing, specs, reviews, map, and lease snapshot.
+- Switching gallery thumbnails updates the inspector hero image.
+- Toggling the bookmark icon adds/removes residences from Favorites and emits toast feedback.
+- Switching map layers (`All`, `Transit`, `Comps`) and zoom buttons updates the neighborhood preview live.
+
+
+
+---
+
+<!-- SOURCE: docs/components/PasswordInput.md -->
+
+# PasswordInput
+
+**TR:** `Input` bileşeni üzerine kurulu, `FormControlContract<string>` kontratını uygulayan; göster/gizle düğmesi, varsayılan anahtar ikonu ve isteğe bağlı 4 çubuklu şifre gücü göstergesi sunan şifre giriş bileşeni. `Password` takma adıyla da dışa aktarılır.  
+**EN:** Password field built on top of `Input` and implementing `FormControlContract<string>`, with reveal toggle, default key icon, and optional 4-bar strength meter. Also exported under the `Password` alias.
+
+```tsx
+import { PasswordInput, Password, evaluatePasswordStrength } from 'truncgil-uxigl';
+```
+
+## Kullanım / Usage
+
+```tsx
+import { useState } from 'react';
+import { PasswordInput } from 'truncgil-uxigl';
+
+export function PasswordExample() {
+  const [password, setPassword] = useState('');
+
+  return (
+    <PasswordInput
+      label="Şifre / Password"
+      value={password}
+      onChange={setPassword}
+      placeholder="••••••••••"
+      showStrength
+      helperText="En az 10 karakter, büyük/küçük harf, rakam ve sembol kullanın."
+    />
+  );
+}
+```
+
+## Props
+
+`InputProps` içindeki `type` ve `revealablePassword` dışındaki tüm özellikleri miras alır / Inherits all `InputProps` except `type` and `revealablePassword`:
+
+| Prop | Type | Default | TR / EN Açıklama / Description |
+| :--- | :--- | :--- | :--- |
+| `revealable` | `boolean` | `true` | Şifre göster/gizle düğmesini etkinleştirir / Enables the password visibility toggle button |
+| `showStrength` | `boolean` | `false` | Altında 4 çubuklu şifre gücü göstergesini gösterir / Renders the 4-bar strength meter below the field |
+| `strengthLabels` | `readonly [string, string, string, string]` | `['Weak', 'Fair', 'Good', 'Strong']` | 1–4 arası güç düzeyleri için yerelleştirilebilir etiketler / Localized labels for strength scores 1–4 |
+| `leadingIcon` | `ReactNode` | `<KeyRound size={15} />` | Varsayılan sol ikon slotu / Default leading icon slot |
+| `validationState` | `'default' \| 'success' \| 'warning' \| 'error'` | `'default'` | Anlamsal doğrulama durumu (`Input` üzerinden) / Semantic validation state (forwarded to `Input`) |
+| `errorText` / `warningText` / `successText` | `string` | `undefined` | Doğrulama geri bildirim mesajları / Validation feedback messages |
+
+## Erişilebilirlik & Notlar / Accessibility & Notes
+
+- **TR / EN:** `showStrength` açıkken gösterge `role="meter"`, `aria-valuemin={0}`, `aria-valuemax={4}`, `aria-valuenow={score}` ve dinamik `aria-label` ile sunulur / When `showStrength` is enabled, the meter exposes `role="meter"`, `aria-valuemin={0}`, `aria-valuemax={4}`, `aria-valuenow={score}`, and a dynamic `aria-label`.
+- **TR / EN:** `evaluatePasswordStrength(value)` saf yardımcı fonksiyonu boş dize için `0`, dolu değerler için `1..4` döndürür / The pure `evaluatePasswordStrength(value)` helper returns `0` for empty input and `1..4` for non-empty values.
+- **TR / EN:** Güç çubukları `--uxu-danger`, `--uxu-warning`, `--uxu-info` ve `--uxu-success` token'larını kullanarak Açık/Koyu tema uyumunu korur / Strength bars use `--uxu-danger`, `--uxu-warning`, `--uxu-info`, and `--uxu-success` tokens for Light/Dark compatibility.
+
+
+
+---
+
+<!-- SOURCE: docs/components/Popover.md -->
+
+# Popover
+
+`Popover`, 12 farklı yönde açılabilen, tıklama/hover/focus/manual tetikleme modlarına sahip, yapılandırılmış başlık/gövde/alt bilgi (`header`/`body`/`footer`) ve Liquid Glass / Dark / Elevated / Bordered varyantlarını destekleyen etkileşimli uxiGL primitive bileşenidir.
+
+## Import
+
+```tsx
+import {
+  Popover,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverDescription,
+  PopoverBody,
+  PopoverFooter,
+  PopoverAction,
+} from '@/components/primitives';
+```
+
+## Yönler (`placement`)
+
+- Üst: `top`, `top-start`, `top-end`
+- Alt: `bottom`, `bottom-start`, `bottom-end`
+- Sol: `left`, `left-start`, `left-end`
+- Sağ: `right`, `right-start`, `right-end`
+
+## Props (`PopoverProps`)
+
+| Prop | Tip | Varsayılan | Açıklama |
+|------|-----|------------|----------|
+| `trigger` | `ReactNode` | — | Popover'ı açıp kapatan tetikleyici. |
+| `content` | `ReactNode` | — | Popover gövde içeriği. |
+| `title` | `ReactNode` | — | Üst başlık metni. |
+| `subtitle` | `ReactNode` | — | Başlık altındaki açıklama. |
+| `icon` | `ReactNode` | — | Başlıkta sol ikon alanı. |
+| `footer` | `ReactNode` | — | Alt aksiyon alanı. |
+| `showCloseButton` | `boolean` | `false` | Kapatma (`×`) butonunu gösterir. |
+| `closeButtonLabel` | `string` | `'Kapat'` | Kapatma butonunun `aria-label` değeri. |
+| `placement` | `PopoverPlacement` | `'bottom'` | 12 yönden biri. |
+| `triggerMode` | `'click' \| 'hover' \| 'focus' \| 'manual'` | `'click'` | Tetikleme davranışı. |
+| `variant` | `'default' \| 'glass' \| 'elevated' \| 'bordered' \| 'dark'` | `'glass'` | Yüzey stili. |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'auto'` | `'md'` | Genişlik ön ayarı. |
+| `arrow` | `boolean` | `true` | Yön okunu göster/gizle. |
+| `open` | `boolean` | — | Kontrollü açık/kapalı durumu. |
+| `defaultOpen` | `boolean` | `false` | Kontrolsüz başlangıç durumu. |
+| `onOpenChange` | `(open: boolean) => void` | — | Durum değişim geri çağrısı. |
+| `closeOnOutsideClick` | `boolean` | `true` | Dışarı tıklamada kapanır. |
+| `closeOnEscape` | `boolean` | `true` | `Escape` tuşuyla kapanır. |
+| `closeDelay` | `number` | `120` | `triggerMode="hover"` için kapanma gecikmesi (ms). |
+| `disabled` | `boolean` | `false` | Etkileşimi devre dışı bırakır. |
+| `role` | `'dialog' \| 'menu' \| 'listbox' \| 'region'` | `'dialog'` | ARIA rolü. |
+| `width` | `number \| string` | — | Özel genişlik değeri. |
+
+## Kullanım / Usage
+
+```tsx
+<Popover
+  trigger={<button>Paylaş</button>}
+  title="Bağlantıyı Paylaş"
+  subtitle="Ekip üyeleriyle anında paylaşın."
+  showCloseButton
+  placement="right-start"
+  variant="glass"
+  content={<p>https://uxigl.dev/demo</p>}
+  footer={
+    <>
+      <PopoverAction>İptal</PopoverAction>
+      <PopoverAction variant="primary">Kopyala</PopoverAction>
+    </>
+  }
+/>
+```
+
+## Erişilebilirlik (A11y)
+
+- Tetikleyici `aria-expanded`, `aria-haspopup` ve `aria-controls` özniteliklerini yönetir.
+- `title` verildiğinde panel `aria-labelledby` ile başlığa bağlanır.
+- Dışarı tıklama ve `Escape` tuşu ile güvenli kapanış desteklenir.
 
 
 
@@ -1812,6 +2206,8 @@ export function AppRoot() {
 | `defaultMode` / `defaultPalette` / `defaultRadius` / `defaultShell` | `ThemeMode` / `SeedPaletteId` / `number` / `WorkspaceShellPreset` | `'dark'` / `'sapphire'` / `12` / `'auto'` | Hızlı başlangıç görünüm, palet, yarıçap ve kabuk kısayolları / Shorthand initial theme defaults |
 | `initialPreferences` | `Partial<ThemePreferences>` | `undefined` | Ayrıntılı başlangıç tercih nesnesi / Detailed initial preferences object |
 | `extraPalettes` | `SeedPaletteDefinition[]` | `undefined` | Uygulamaya özel ek marka paletleri / Custom host-registered brand palettes |
+| `availableShells` | `ReadonlyArray<ConcreteWorkspaceShellId>` | `undefined` | Tema Stüdyosu ve OS Tema Ayarları → Görünüm altında gösterilecek kabukların izin listesi (ör. `['osgl', 'flowgl']`). Ayarlanmayan kabuklar gizlenir / Strict allowlist of selectable workspace shells shown in Theme Settings |
+| `config` | `UxiGLProjectConfig` | `undefined` | Doğrudan `import uxiglConfig from './uxigl.config.json'` nesnesi. `availableShells`, `shells` veya `screens` alanlarından yalnızca projeye eklenen kabukları otomatik çözer / Project `uxigl.config.json` manifest that automatically restricts selectable shells |
 | `initialUserScopeKey` | `string` | `undefined` | Kullanıcı bazlı `localStorage` kapsam anahtarı / Per-user storage scope key |
 | `storageAdapter` / `themeEngine` | `IThemeStorageAdapter` / `IThemeEngine` | Built-in | Özel kalıcılık veya CSS değişken motoru (DIP) / Custom persistence or CSS engine injection |
 
@@ -1828,6 +2224,28 @@ export function AppRoot() {
 
 - **TR / EN:** `ThemeStudioDrawer` `role="dialog"` + `aria-modal="true"`, `Escape` ile kapatma ve dikey WAI-ARIA `tablist` (`ArrowUp`/`ArrowDown`/`Home`/`End`) desteği sunar / Supports modal dialog semantics, `Escape` dismissal, and vertical WAI-ARIA tabs.
 - **TR / EN:** `ToastProvider` `useToast()` ve güvenli `useOptionalToast()` kancalarını sunar; `ThemeProvider` ise `useTheme()` ve `useOptionalTheme()` kancalarını dışa aktarır / Both providers expose strict and optional hooks for safe composition.
+
+## Uygulama İçi Kabuk / Tema Kısıtlama (`uxigl.config.json` & `availableShells`)
+
+**[TR]** Canlı vitrin/landing sayfalarında tüm kabuklar listelenebilir; ancak **kendi uygulamanızda yalnızca 2 kabuk/tema ayarladıysanız Tema Ayarları → Görünüm (`WorkspaceShellGallery`) ekranında 3.sü görünmemelidir.** Bunu `uxigl.config.json` dosyanızı doğrudan `<ThemeProvider config={uxiglConfig} />` (veya `<OSGLApp config={uxiglConfig} />`) içine vererek sağlarsınız.
+
+**[EN]** While the showcase portal lists all shells, consumer applications should only display the workspace shells they actually ship. Pass `uxigl.config.json` via `config` (or pass `availableShells` explicitly) to strictly scope `WorkspaceShellGallery`.
+
+```tsx
+import uxiglConfig from './uxigl.config.json';
+import { ThemeProvider } from 'truncgil-uxigl/core';
+
+// Yalnızca uxigl.config.json içinde tanımlı kabuklar Tema Ayarları'nda görünür
+export function AppRoot({ children }: { children: React.ReactNode }) {
+  return <ThemeProvider config={uxiglConfig}>{children}</ThemeProvider>;
+}
+```
+
+### Çözümleme Öncelik Sırası / Resolution Priority
+1. **`availableShells` prop'u** (en yüksek öncelik — doğrudan `ConcreteWorkspaceShellId[]` listesi)
+2. **`config.availableShells` veya `config.shells`** (`uxigl.config.json` içindeki açık izin listesi)
+3. **`config.screens` + `config.modules` / `config.profile`** (`npx truncgil-uxigl add screen:...` ile projeye eklenen ekranlardan otomatik türetilir)
+4. **Hiçbiri verilmezse (`undefined`)**: Geriye dönük uyumluluk ve vitrin siteleri için tam katalog gösterilir.
 
 
 
@@ -1896,6 +2314,64 @@ export function SelectExample() {
 - **TR / EN:** Açılır liste `createPortal` ile konumlandırılır; `overflow: hidden` kapsayıcılar içinde kırpılmaz / Dropdown mounts via `createPortal` so it is never clipped by `overflow: hidden` parents.
 - **TR / EN:** `ArrowUp`, `ArrowDown`, `Enter` ve `Escape` tuşlarıyla tam klavye seçimi desteklenir / Supports full keyboard navigation with `ArrowUp`, `ArrowDown`, `Enter`, and `Escape`.
 - **TR / EN:** Arama `İ/ı/ş/ğ/ü/ö/ç` katlamasıyla Türkçe ve İngilizce terimleri tutarlı eşleştirir / Built-in Turkish character folding (`matchesTrSearch`) matches accented and ASCII queries consistently.
+
+
+
+---
+
+<!-- SOURCE: docs/components/SkilloraGLDemo.md -->
+
+# SkilloraGLDemo
+
+`SkilloraGLDemo` is a warm editorial studio learning dashboard built inside `uxiGL` with Light/Dark theme support, responsive bento layout, interactive curriculum spotlight, active sprint checklist, skill telemetry, weekly schedule & RSVP card, assignments table, and notifications panel.
+
+## Kullanım / Usage
+
+```tsx
+import { SkilloraGLDemo } from './src/features/demos/SkilloraGLDemo';
+
+export function App() {
+  return <SkilloraGLDemo />;
+}
+```
+
+## Props
+
+| Prop | Type | Required | Description |
+| --- | --- | --- | --- |
+| `onNavigate` | `(sectionId: string, subItemId?: string) => void` | No | Optional callback triggered when a sidebar navigation item is selected. |
+
+## Architecture
+
+Located under `src/features/demos/skillora/`:
+
+- `skilloraTypes.ts` — Shared TypeScript interfaces and union types.
+- `skilloraData.ts` — Static curriculum, sprint tasks, telemetry, calendar events, assignments, and notifications.
+- `skillora.theme.css` — Light & Dark CSS custom properties (`--sk-*`), surface elevations, buttons, and focus states.
+- `skillora.layout.css` — App shell grid, sidebar drawer behavior, and responsive breakpoints (`1200px`, `1024px`).
+- `skillora.widgets.css` — Topbar, hero spotlight, checklist, calendar strip, featured RSVP card, and table styles.
+- `SkilloraSidebar.tsx` — Brand header, streak profile card, grouped navigation, and dark Help Center card.
+- `SkilloraTopbar.tsx` — Category tabs, search box (`⌘K`), Light/Dark switch, notifications button, and CTA.
+- `SkilloraHeroRow.tsx` — Welcome metrics, daily pace bar, Spotlight card, and Curriculum Index selector.
+- `SkilloraSpotlightArt.tsx` — Isometric vector mobile/UI preview illustration.
+- `SkilloraSprintCard.tsx` — Interactive checklist that recalculates completion percentage in real time.
+- `SkilloraTelemetryCard.tsx` — Mini SVG sparkline and skill distribution bars.
+- `SkilloraCalendarPanel.tsx` — Week 16 selector, session timeline, and RSVP actions.
+- `SkilloraAssignments.tsx` — Filterable deliverable table with score threshold toggle (`≥ 8.0`).
+- `SkilloraNotifications.tsx` — Unread notification list with clear-all state.
+
+## Theme Integration
+
+`SkilloraGLDemo` reads `resolvedMode` and `setMode` from `ThemeProvider` (`useTheme()`), and also honors `?theme=light` / `?theme=dark` query overrides. Notifications and interactive actions use `useToast()`.
+
+## Interactive Behaviors
+
+- Switching categories (`UI/UX Design`, `Illustration`, `Typography`) updates the active tab state.
+- Selecting any item in the **Curriculum Index** updates the **Spotlight** card and hero metrics.
+- Toggling sprint checklist items recalculates `X% · Y of Z complete`.
+- Filtering assignments supports both live text search and the `Score ≥ 8.0` toggle.
+- Clicking **Accept** / **Reschedule** on the featured **Board meeting** card updates the RSVP badge and emits a toast.
+- Clicking **Clear** empties the Notifications panel and resets unread badges.
 
 
 
@@ -1981,6 +2457,91 @@ export function NavigationCompositesExample() {
 
 - **TR / EN:** `Tabs` ve `SegmentedControl` `role="tablist"` / `role="tab"` ile `ArrowLeft`, `ArrowRight`, `Home`, `End` klavye gezinmesini destekler / Both implement `tablist`/`tab` roving keyboard navigation.
 - **TR / EN:** `Accordion` tetikleyicileri `aria-expanded` / `aria-controls` bağlar ve `ArrowDown`/`ArrowUp`/`Home`/`End` odak hareketini destekler / `Accordion` wires `aria-expanded`/`aria-controls` and vertical arrow-key focus navigation.
+
+
+
+---
+
+<!-- SOURCE: docs/components/Tooltip.md -->
+
+# Tooltip & RichTooltip
+
+`Tooltip`, 12 farklı yön desteği, yön oku (`arrow`), klavye kısayol rozeti (`shortcut`), tema/anlam varyantları ve zengin içerik (`title`, `icon`, `badge`, `media`, `footer`) sunan erişilebilir bir uxiGL primitive bileşenidir. `RichTooltip`, yapılandırılmış zengin ipuçları için hazır bir sarmalayıcıdır.
+
+## Import
+
+```tsx
+import { Tooltip, RichTooltip } from '@/components/primitives';
+```
+
+## Yönler (`placement`)
+
+Tüm 12 yön desteklenir:
+- Üst: `top`, `top-start`, `top-end`
+- Alt: `bottom`, `bottom-start`, `bottom-end`
+- Sol: `left`, `left-start`, `left-end`
+- Sağ: `right`, `right-start`, `right-end`
+
+## Props (`TooltipProps`)
+
+| Prop | Tip | Varsayılan | Açıklama |
+|------|-----|------------|----------|
+| `content` | `ReactNode` | — | Ana tooltip içeriği. |
+| `title` | `ReactNode` | — | Zengin tooltip başlığı. |
+| `icon` | `ReactNode` | — | Başlık yanında gösterilen ikon/avatar. |
+| `badge` | `ReactNode` | — | Başlık yanında kompakt rozet. |
+| `shortcut` | `string` | — | Klavye kısayol göstergesi (`Ctrl+K` vb.). |
+| `footer` | `ReactNode` | — | Alt bilgi veya aksiyon alanı. |
+| `media` | `ReactNode` | — | Üst önizleme görsel/medya alanı. |
+| `placement` | `TooltipPlacement` | `'top'` | 12 yönden biri. |
+| `variant` | `'default' \| 'glass' \| 'dark' \| 'light' \| 'primary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'default'` | Yüzey stili ve renk varyantı. |
+| `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | Boyut yoğunluğu. |
+| `arrow` | `boolean` | `true` | Yön okunu göster/gizle. |
+| `open` | `boolean` | — | Kontrollü görünürlük. |
+| `defaultOpen` | `boolean` | `false` | Kontrolsüz başlangıç durumu. |
+| `onOpenChange` | `(open: boolean) => void` | — | Görünürlük değişim geri çağrısı. |
+| `openDelay` | `number` | `0` | Açılma gecikmesi (ms). |
+| `closeDelay` | `number` | `0` | Kapanma gecikmesi (ms). |
+| `interactive` | `boolean` | `false` | İpucu üzerine gelindiğinde açık kalmasını sağlar. |
+| `maxWidth` | `number \| string` | — | Maksimum genişlik sınırı. |
+| `disabled` | `boolean` | `false` | Tooltip'i devre dışı bırakır. |
+
+## Kullanım / Usage
+
+### Basit Tooltip (Sol / Sağ / Üst / Alt)
+
+```tsx
+<Tooltip content="Kaydet" shortcut="Ctrl+S" placement="top">
+  <button>Kaydet</button>
+</Tooltip>
+
+<Tooltip content="Ayarlar" placement="right" variant="dark">
+  <button>Ayarlar</button>
+</Tooltip>
+```
+
+### Zengin Tooltip (`RichTooltip`)
+
+```tsx
+<RichTooltip
+  title="Liquid Glass Efekti"
+  description="Arka planı yumuşakça kırarak derinlik ve kontrast oluşturur."
+  badge="Yeni"
+  shortcut="Alt+G"
+  placement="bottom-start"
+  variant="glass"
+  footer="Detaylar için tıklayın"
+  interactive
+>
+  <button>Bilgi</button>
+</RichTooltip>
+```
+
+## Erişilebilirlik (A11y)
+
+- Balon `role="tooltip"` ile işaretlenir ve açıkken tetikleyici `aria-describedby` ile bağlanır.
+- `Escape` tuşu açık tooltip'i kapatır.
+- Dekoratif ikon ve ok öğelerinde `aria-hidden="true"` kullanılır.
 
 
 
