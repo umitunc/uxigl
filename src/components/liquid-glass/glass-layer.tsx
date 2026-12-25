@@ -1042,7 +1042,7 @@ export function GlassLayer({
         if (face && tuneRef.current.squircle) {
           face.squircle = true
           face.tint = dyed
-          adapting?.apply(face, dyed && labelsOn(dyed.color, dyed.alpha))
+          adapting?.apply(face, (dyed ? labelsOn(dyed.color, dyed.alpha) : null) || null)
         }
         const faceRoom = face ? Math.ceil(2.5 * Math.max(FROSTED.frost, face.frost ?? 0, face.shadow.sigma)) + 2 : 0
         const frame = !face && tuned?.frame ? frameOf(darkGlass) : undefined

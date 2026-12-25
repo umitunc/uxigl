@@ -141,9 +141,14 @@ export class IsoInputController {
         (mode === 'move' || (mode === 'select' && e.pointerType === 'mouse'));
 
       if (canDragBuilding && this.movedPx >= DRAG_THRESHOLD_PX) {
-        if (!this.draggingFacility) {
+        const isFirstDragFrame = !this.draggingFacility;
+        if (isFirstDragFrame) {
           this.draggingFacility = this.pressedFacility;
-          this.cb.onFacilityDragStart(this.draggingFacility);
+        }
+        const activeFacility = this.draggingFacility;
+        if (!activeFacility) return;
+        if (isFirstDragFrame) {
+          this.cb.onFacilityDragStart(activeFacility);
         }
         const grid = screenToGrid(
           sx,
@@ -152,7 +157,7 @@ export class IsoInputController {
           vp.width,
           vp.height,
         );
-        this.cb.onFacilityDragMove(this.draggingFacility, grid);
+        this.cb.onFacilityDragMove(activeFacility, grid);
         return;
       }
 

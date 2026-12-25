@@ -83,11 +83,12 @@ export const IsoBuildDock: React.FC<IsoBuildDockProps> = ({
       });
     };
     update();
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
+    const ro =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    ro?.observe(el);
     el.addEventListener('scroll', update, { passive: true });
     return () => {
-      ro.disconnect();
+      ro?.disconnect();
       el.removeEventListener('scroll', update);
     };
   }, [toolMode, buildCatalog.length, isQuality]);

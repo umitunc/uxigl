@@ -984,7 +984,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     // and holds what stands before the box on its first line and after it on its last.
     const lines = inline ? element.getClientRects() : undefined
     if (lines && lines.length > 1) {
-      const whole = (style.boxDecorationBreak || style.getPropertyValue('-webkit-box-decoration-break')) === 'clone'
+      const whole = (style.getPropertyValue('box-decoration-break') || style.getPropertyValue('-webkit-box-decoration-break')) === 'clone'
       const rtl = style.direction === 'rtl'
       let length = 0
       for (const line of lines) length += line.width

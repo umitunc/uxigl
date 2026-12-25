@@ -442,7 +442,7 @@ export const IsoSettingsPopover: React.FC<IsoSettingsPopoverProps> = ({
           >
             <button
               type="button"
-              className={`iso-settings-mini-btn ${qualityMode === 'quality' ? 'is-active' : ''}`}
+              className="iso-settings-mini-btn"
               data-testid="isogl-quality-mode-quality"
               onClick={() => onChangeQualityMode('quality')}
             >
