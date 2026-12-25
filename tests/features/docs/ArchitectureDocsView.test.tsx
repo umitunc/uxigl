@@ -60,7 +60,7 @@ describe('ArchitectureDocsView — streamlined layout without portal header', ()
     );
 
     expect(
-      screen.getByRole('heading', { name: /1\. Kurulum & Başlangıç/i })
+      screen.getByRole('heading', { name: /^Kurulum$/i })
     ).toBeInTheDocument();
 
     const switcher = screen.getByRole('tablist', {
@@ -72,7 +72,7 @@ describe('ArchitectureDocsView — streamlined layout without portal header', ()
     await user.click(enTab);
 
     expect(
-      screen.getByRole('heading', { name: /1\. Setup & Quick Start/i })
+      screen.getByRole('heading', { name: /^Quickstart$/i })
     ).toBeInTheDocument();
   });
 });

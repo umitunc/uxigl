@@ -90,6 +90,17 @@ describe('RouteService.parsePath', () => {
     expect(result?.path).toBe('/docs/theming-tokens');
   });
 
+  it('parses atomic component docs routes (/docs/slider, /docs/carousel, /docs/input, /docs/password)', () => {
+    for (const slug of ['slider', 'carousel', 'input', 'password']) {
+      expect(RouteService.buildPath('docs-guide', slug)).toBe(`/docs/${slug}`);
+      expect(RouteService.parsePath(`/docs/${slug}`)).toEqual({
+        sectionId: 'docs-guide',
+        subItemId: slug,
+        path: `/docs/${slug}`,
+      });
+    }
+  });
+
   it('defaults to getting-started for unknown docs topic', () => {
     const result = RouteService.parsePath('/docs/nonexistent');
     expect(result?.subItemId).toBe('getting-started');
