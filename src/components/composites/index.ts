@@ -21,3 +21,4 @@ export * from './Kanban';
 export * from './Profile';
 export * from './Reports';
 export * from './Analytics';
+export * from './Carousel';
