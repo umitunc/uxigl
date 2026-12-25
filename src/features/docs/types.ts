@@ -9,13 +9,80 @@ export type DocsTopicId =
   | 'page-templates'
   | 'theming-tokens'
   | 'cli-shortcuts'
-  | 'osgl-workspace';
+  | 'osgl-workspace'
+  | 'button'
+  | 'input'
+  | 'password'
+  | 'textarea'
+  | 'select'
+  | 'checkbox'
+  | 'switch'
+  | 'slider'
+  | 'currency'
+  | 'datepicker'
+  | 'tags'
+  | 'dropzone'
+  | 'card'
+  | 'carousel'
+  | 'tabs'
+  | 'segmented'
+  | 'accordion'
+  | 'stepper'
+  | 'sidebar'
+  | 'topheader'
+  | 'modal'
+  | 'drawer'
+  | 'popover'
+  | 'tooltip'
+  | 'command'
+  | 'alert'
+  | 'toast'
+  | 'badge'
+  | 'chip'
+  | 'avatar'
+  | 'progress'
+  | 'skeleton'
+  | 'statcard'
+  | 'datatable'
+  | 'kanban'
+  | 'calendar'
+  | 'clock'
+  | 'messenger'
+  | 'icons'
+  | 'liquid-glass'
+  | 'sheetgl'
+  | 'filemangl'
+  | 'aurora';
 
 export interface ArchitectureDocsViewProps {
   activeTopic?: DocsTopicId;
+  standalone?: boolean;
   onTopicChange?: (topic: DocsTopicId) => void;
   onSelectComponent?: (componentId: string) => void;
   onOpenCommandPalette?: () => void;
+  onNavigate?: (sectionId: string, subItemId?: string) => void;
+  onOpenThemeStudio?: () => void;
+}
+
+export interface DocsSidebarItem {
+  id: DocsTopicId;
+  labelTr: string;
+  labelEn: string;
+  icon?: React.ReactNode;
+  keywords?: string[];
+}
+
+export interface DocsSidebarCategory {
+  id: string;
+  labelTr: string;
+  labelEn: string;
+  items: DocsSidebarItem[];
+}
+
+export interface DocsNavFooterTarget {
+  id: DocsTopicId;
+  label: string;
+  category?: string;
 }
 
 export interface DocSubNavItem {
@@ -57,8 +124,12 @@ export interface DocComponentGuideItem {
   categoryLabelEn: string;
   playgroundId?: string;
   importStatement: string;
-  architectureNoteTr: string;
-  architectureNoteEn: string;
+  architectureNoteTr?: string;
+  architectureNoteEn?: string;
+  guidelinesTr?: string[];
+  guidelinesEn?: string[];
+  keywords?: string[];
+  wideDemo?: boolean;
   summaryTr: string;
   summaryEn: string;
   code: string;
