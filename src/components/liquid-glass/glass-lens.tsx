@@ -95,6 +95,10 @@ export function paintOptions(
   redraw: () => void,
 ) {
   const o = root.getBoundingClientRect()
+  const scaleX = root.offsetWidth > 0 ? o.width / root.offsetWidth : 1
+  const scaleY = root.offsetHeight > 0 ? o.height / root.offsetHeight : 1
+  const bx = root.clientLeft
+  const by = root.clientTop
   let lang: string | undefined
   try {
     lang = Intl.getCanonicalLocales(document.documentElement.lang)[0]
@@ -106,36 +110,38 @@ export function paintOptions(
     const st = getComputedStyle(el)
     if (st.display === 'none' || st.visibility === 'hidden') return
     const r = el.getBoundingClientRect()
-    const x = r.left - o.left
-    const y = r.top - o.top
+    const x = (r.left - o.left) / scaleX - bx
+    const y = (r.top - o.top) / scaleY - by
+    const rw = r.width / scaleX
+    const rh = r.height / scaleY
     if (el instanceof SVGSVGElement) {
-      if (r.width < 1 || r.height < 1) return
-      drawSvg(back, el, through(st.color), x, y, r.width, r.height, redraw)
-      drawSvg(front, el, selectedColor, x, y, r.width, r.height, redraw)
+      if (rw < 1 || rh < 1) return
+      drawSvg(back, el, through(st.color), x, y, rw, rh, redraw)
+      drawSvg(front, el, selectedColor, x, y, rw, rh, redraw)
       return
     }
     if (el instanceof HTMLImageElement) {
-      if (r.width < 1 || r.height < 1) return
+      if (rw < 1 || rh < 1) return
       if (el.complete && el.naturalWidth > 0) {
-        back.drawImage(el, x, y, r.width, r.height)
-        front.drawImage(el, x, y, r.width, r.height)
+        back.drawImage(el, x, y, rw, rh)
+        front.drawImage(el, x, y, rw, rh)
       } else {
         el.addEventListener('load', redraw, { once: true })
       }
       return
     }
-    if (st.display !== 'contents' && r.width > 1 && r.height > 1) {
-      const radius = Math.min(parseFloat(st.borderTopLeftRadius) || 0, r.width / 2, r.height / 2)
+    if (st.display !== 'contents' && rw > 1 && rh > 1) {
+      const radius = Math.min(parseFloat(st.borderTopLeftRadius) || 0, rw / 2, rh / 2)
       if (visible(st.backgroundColor)) {
         back.beginPath()
-        back.roundRect(x, y, r.width, r.height, radius)
+        back.roundRect(x, y, rw, rh, radius)
         back.fillStyle = st.backgroundColor
         back.fill()
       }
       const bw = parseFloat(st.borderTopWidth) || 0
       if (bw > 0 && st.borderTopStyle !== 'none' && visible(st.borderTopColor)) {
         back.beginPath()
-        back.roundRect(x + bw / 2, y + bw / 2, r.width - bw, r.height - bw, Math.max(0, radius - bw / 2))
+        back.roundRect(x + bw / 2, y + bw / 2, rw - bw, rh - bw, Math.max(0, radius - bw / 2))
         back.lineWidth = bw
         back.strokeStyle = st.borderTopColor
         back.stroke()
@@ -147,10 +153,13 @@ export function paintOptions(
         const range = document.createRange()
         range.selectNodeContents(n)
         const m = range.getBoundingClientRect()
-        if (m.width < 1) continue
+        if (m.width / scaleX < 1) continue
         // Labels are drawn as the page shows them (`uppercase` tabs).
         const raw = n.textContent.trim()
         const text = st.textTransform === 'uppercase' ? raw.toLocaleUpperCase(lang) : st.textTransform === 'lowercase' ? raw.toLocaleLowerCase(lang) : raw
+        const tx = (m.left - o.left) / scaleX - bx
+        const ty = (m.top - o.top) / scaleY - by
+        const th = m.height / scaleY
         for (const [ctx, color] of [
           [back, through(st.color)],
           [front, selectedColor],
@@ -161,7 +170,7 @@ export function paintOptions(
           ctx.textBaseline = 'alphabetic'
           const mt = ctx.measureText(text)
           ctx.fillStyle = color
-          ctx.fillText(text, m.left - o.left, m.top - o.top + (m.height - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent)
+          ctx.fillText(text, tx, ty + (th - mt.fontBoundingBoxAscent - mt.fontBoundingBoxDescent) / 2 + mt.fontBoundingBoxAscent)
         }
       }
     }
@@ -251,12 +260,27 @@ export function GlassLens({ value, orientation, disabled = false, surface: ownSu
       mr.x = b.r ?? Math.min(b.w, b.h) / 2
       mx.v = my.v = mw.v = mh.v = mr.v = 0
     }
-    const options = () =>
-      [...root.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')].map((el) => {
-        const a = root.getBoundingClientRect()
+    const metrics = () => {
+      const a = root.getBoundingClientRect()
+      const scaleX = root.offsetWidth > 0 ? a.width / root.offsetWidth : 1
+      const scaleY = root.offsetHeight > 0 ? a.height / root.offsetHeight : 1
+      return { a, scaleX, scaleY, bx: root.clientLeft, by: root.clientTop }
+    }
+    const options = () => {
+      const { a, scaleX, scaleY, bx, by } = metrics()
+      return [...root.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')].map((el) => {
         const b = el.getBoundingClientRect()
-        return { el, x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2, w: b.width, h: b.height }
+        const w = b.width / scaleX
+        const h = b.height / scaleY
+        return {
+          el,
+          x: (b.left - a.left) / scaleX - bx + w / 2,
+          y: (b.top - a.top) / scaleY - by + h / 2,
+          w,
+          h,
+        }
       })
+    }
     const isColumn = (list: ReturnType<typeof options>) =>
       list.length >= 2 &&
       Math.min(...list.map((o) => o.x + o.w / 2)) > Math.max(...list.map((o) => o.x - o.w / 2)) &&
@@ -526,9 +550,11 @@ export function GlassLens({ value, orientation, disabled = false, surface: ownSu
       const hl = root.querySelector<HTMLElement>('[data-glass-highlight]')
       const el = hl?.parentElement
       if (!hl || !el) return null
-      const a = root.getBoundingClientRect()
+      const { a, scaleX, scaleY, bx, by } = metrics()
       const b = el.getBoundingClientRect()
-      if (b.width < 2 || b.height < 2) return null
+      const w = b.width / scaleX
+      const h = b.height / scaleY
+      if (w < 2 || h < 2) return null
       const c = engine.resolveColor(getComputedStyle(hl).backgroundColor)
       color = [c[0], c[1], c[2]]
       const s = engine.resolveColor(surfaceColorOf(root.parentElement))
@@ -538,11 +564,15 @@ export function GlassLens({ value, orientation, disabled = false, surface: ownSu
       const st = getComputedStyle(el)
       if (!active) selectedColor = st.color
       // The corners the highlight shows: its own, or its option's when the option clips it.
-      let r = cornerOf(hl, b.width, b.height)
-      if (st.overflowX !== 'visible' || st.overflowY !== 'visible') r = Math.max(r, cornerOf(el, b.width, b.height))
-      const w = b.width
-      const h = b.height
-      return { x: b.left - a.left + w / 2, y: b.top - a.top + h / 2, w, h, r: r >= Math.min(w, h) / 2 - 0.5 ? null : r }
+      let r = cornerOf(hl, w, h)
+      if (st.overflowX !== 'visible' || st.overflowY !== 'visible') r = Math.max(r, cornerOf(el, w, h))
+      return {
+        x: (b.left - a.left) / scaleX - bx + w / 2,
+        y: (b.top - a.top) / scaleY - by + h / 2,
+        w,
+        h,
+        r: r >= Math.min(w, h) / 2 - 0.5 ? null : r,
+      }
     }
     const sync = (slide: boolean) => {
       const keepColor = selectedColor
@@ -581,8 +611,14 @@ export function GlassLens({ value, orientation, disabled = false, surface: ownSu
     let downX = 0
     let downY = 0
     let moved = false
-    const localX = (e: PointerEvent) => e.clientX - root.getBoundingClientRect().left
-    const localY = (e: PointerEvent) => e.clientY - root.getBoundingClientRect().top
+    const localX = (e: PointerEvent) => {
+      const { a, scaleX, bx } = metrics()
+      return (e.clientX - a.left) / scaleX - bx
+    }
+    const localY = (e: PointerEvent) => {
+      const { a, scaleY, by } = metrics()
+      return (e.clientY - a.top) / scaleY - by
+    }
     // Glass appears under a press held on another option: it grows out of the press, already
     // clear, while the selected highlight fades. Nothing is chosen until the press is let go.
     const appear = () => {
