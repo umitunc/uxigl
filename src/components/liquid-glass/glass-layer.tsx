@@ -67,8 +67,15 @@ import {
   type Rgb,
   type Spring,
 } from './engine'
-
 import { createAdapting, readLevels } from './glass-adapt'
+import {
+  FADE_SAFETY_REPAINT_MS,
+  getFrameBoundingClientRect,
+  getFrameComputedStyle,
+  inspectSurfaceOf,
+  invalidateElementFrameStyle,
+  subscribeAncestorMotionEnd,
+} from './glass-frame-cache'
 import { FROSTED, faceOf, frameOf, labelsOn, useGlassSurface, type GlassLook, type GlassSurface } from './glass-surface'
 import { useLiquidGlassActive } from '../../providers/LiquidGlassContext'
 
@@ -654,6 +661,8 @@ export function GlassLayer({
     let pressed = false
     let hovered = false
     let ready = false
+    let fadeSafetyUsed = false
+    let fadeSafetyTimer = 0
     const page = {
       canvas: document.createElement('canvas'),
       ctx: null as CanvasRenderingContext2D | null,
@@ -889,7 +898,7 @@ export function GlassLayer({
           w = host.offsetWidth
           h = host.offsetHeight
           // The glass takes the host's corners (`rounded-lg`); round enough is a pill.
-          const style = getComputedStyle(host)
+          const style = getFrameComputedStyle(host)
           const pxOf = (rounding: string) => (rounding.endsWith('%') ? (Math.min(w, h) * parseFloat(rounding)) / 100 : parseFloat(rounding) || 0)
           const px = pxOf(style.borderTopLeftRadius)
           corner = px >= Math.min(w, h) / 2 - 0.5 ? null : px
@@ -918,13 +927,27 @@ export function GlassLayer({
           budSide = lone !== 'beside' ? 0 : buds[0].x < 0 ? -Math.max(0, -w / 2 - (buds[0].x - buds[0].r)) : Math.max(0, buds[0].x + buds[0].r - w / 2)
           // Springs step before shapes are read: one more frame lets the droplet start moving.
           if (hasDroplet !== had) engine.wake()
+          const surfaceInfo = inspectSurfaceOf(host.parentElement)
+          const hostOpacity = Number(style.opacity)
+          const hasTranslucentAncestor =
+            surfaceInfo.hasTranslucentAncestor || (!Number.isNaN(hostOpacity) && hostOpacity < 0.99)
+          if (hasTranslucentAncestor && !fadeSafetyUsed) {
+            fadeSafetyUsed = true
+            fadeSafetyTimer = window.setTimeout(() => {
+              fadeSafetyTimer = 0
+              page.stale = true
+              view.dirty = true
+              view.repaint = true
+              engine.wake()
+            }, FADE_SAFETY_REPAINT_MS)
+          }
           const s = engine.resolveColor(surfaceColorOf(host.parentElement, engine.resolveColor))
           surface = [s[0], s[1], s[2]]
           if (clear) {
             const o = tuneRef.current.optics
             const luminance = 0.2126 * surface[0] + 0.7152 * surface[1] + 0.0722 * surface[2]
             // Yours first; on a dark page, the dark glass's own colour before plain black.
-            const custom = o?.tintColor || getComputedStyle(host).getPropertyValue('--glass-tint').trim() || (luminance > 0.5 ? '' : (o?.dark?.tintColor ?? ''))
+            const custom = o?.tintColor || style.getPropertyValue('--glass-tint').trim() || (luminance > 0.5 ? '' : (o?.dark?.tintColor ?? ''))
             const t = custom ? engine.resolveColor(custom) : null
             const tc: Rgb = t ? [t[0], t[1], t[2]] : luminance > 0.5 ? [1, 1, 1] : [0, 0, 0]
             // Light or dark glass: lets the host pick a readable text colour (data-[glass-tone=…]:).
@@ -958,6 +981,7 @@ export function GlassLayer({
             const transition = host.style.transition
             host.style.transition = 'none'
             if (had) delete host.dataset.glassReady
+            if (had) invalidateElementFrameStyle(host)
             const st = getComputedStyle(host)
             const fill = engine.resolveColor(st.backgroundColor)
             const bw = st.borderTopStyle === 'solid' ? parseFloat(st.borderTopWidth) || 0 : 0
@@ -966,6 +990,7 @@ export function GlassLayer({
             if (had) {
               host.dataset.glassReady = ''
               void getComputedStyle(host).backgroundColor
+              invalidateElementFrameStyle(host)
             }
             host.style.transition = transition
             const next = mixRgb(surface, [fill[0], fill[1], fill[2]], fill[3])
@@ -1069,7 +1094,7 @@ export function GlassLayer({
           canvas.style.transformOrigin = unstretchedAt = origin
           canvas.style.scale = unstretched = undo
         }
-        const rect = host.getBoundingClientRect()
+        const rect = getFrameBoundingClientRect(host)
         const pc = clamp(press.x)
         const unit = sh / DESIGN_HEIGHT
         const bevel = lerp(DESIGN_HEIGHT * 0.42, 62, pc)
@@ -1167,7 +1192,7 @@ export function GlassLayer({
             height: sh,
             live,
             paint: (around, reach) => {
-              const r = host.getBoundingClientRect()
+              const r = getFrameBoundingClientRect(host)
               const box = { left: r.left + (r.width - w) / 2 - padX, top: r.top + (r.height - h) / 2 - padTop, width: w + 2 * padX + spare, height: h + padTop + padBottom }
               drawAround(around, (backdrop ? host.closest(backdrop) : null) ?? document.body, box, reach, {
                 skip: (el) => el === host || el.hasAttribute('data-glass-skip') || (!!except && el.matches(except)),
@@ -1185,7 +1210,7 @@ export function GlassLayer({
                   back.fillStyle = fill
                   back.fillRect(-padX, -padTop, w + 2 * padX + spare, h + padTop + padBottom)
                   const root = (backdrop ? host.closest(backdrop) : null) ?? document.body
-                  const r = host.getBoundingClientRect()
+                  const r = getFrameBoundingClientRect(host)
                   const lx = r.left + (r.width - w) / 2
                   const ly = r.top + (r.height - h) / 2
                   const target = back.canvas
@@ -1204,7 +1229,7 @@ export function GlassLayer({
                   // picture is only short of a pinned element the glass has come to since (it holds
                   // those the glass touched when it was taken, and no other).
                   const touching = page.pinned.filter((el) => {
-                    const b = el.getBoundingClientRect()
+                    const b = getFrameBoundingClientRect(el)
                     return b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom
                   })
                   const still =
@@ -1299,7 +1324,7 @@ export function GlassLayer({
                     page.painted = []
                     page.pins = []
                     for (const el of found.touched ? found.pinned : []) {
-                      const b = el.getBoundingClientRect()
+                      const b = getFrameBoundingClientRect(el)
                       if (!(b.width > 0 && b.height > 0 && b.right > region.left && b.left < region.right && b.bottom > region.top && b.top < region.bottom)) continue
                       page.painted.push(el)
                       page.pins.push({ left: b.left - lx, top: b.top - ly, right: b.right - lx, bottom: b.bottom - ly })
@@ -1470,11 +1495,24 @@ export function GlassLayer({
       view.repaint = true
       engine.wake()
     }
+    const markStaleRepaint = () => {
+      if (fadeSafetyTimer) {
+        clearTimeout(fadeSafetyTimer)
+        fadeSafetyTimer = 0
+      }
+      page.stale = true
+      view.dirty = true
+      view.repaint = true
+      engine.wake()
+    }
+    const unsubscribeMotion = subscribeAncestorMotionEnd(host, canvas, markStaleRepaint)
     if (clear) addEventListener('scroll', onScroll, { passive: true, capture: true })
     engine.add(view)
 
     return () => {
       engine.remove(view)
+      unsubscribeMotion()
+      clearTimeout(fadeSafetyTimer)
       clearTimeout(page.timer)
       clearTimeout(letGo)
       clearTimeout(readLater)

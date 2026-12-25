@@ -15,6 +15,7 @@
 // COPY THIS FILE VERBATIM. MIT — https://github.com/bilalgursen/liquid-glass
 
 import { drawCanvasWithLightFallback } from './glass-backdrop-fallback'
+import { getFrameBoundingClientRect, getFrameComputedStyle, withGlassFrameCache } from './glass-frame-cache'
 
 type Box = { x: number; y: number; w: number; h: number }
 type Drawable = HTMLImageElement | HTMLCanvasElement | HTMLVideoElement
@@ -207,7 +208,7 @@ function drawSvg(ctx: CanvasRenderingContext2D, svg: SVGSVGElement, color: strin
     const originals = [svg, ...svg.querySelectorAll('*')]
     const clones = [clone, ...clone.querySelectorAll('*')]
     originals.forEach((original, i) => {
-      const style = getComputedStyle(original)
+      const style = getFrameComputedStyle(original)
       const target = clones[i] as SVGElement
       target.removeAttribute('class')
       target.style.fill = style.fill
@@ -800,16 +801,17 @@ export function textBehind(host: Element) {
 let probe: HTMLCanvasElement | undefined
 
 export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: DomSnapshotOptions) {
-  const { origin, region, pinnedIn, skip, onStale, cacheKey = document.documentElement.className, found } = options
-  const originX = origin.left
-  const originY = origin.top
-  const deferred: { element: Element; opacity: number }[] = []
-  const intersects = (rect: DOMRect) =>
-    !region || (rect.right > region.left && rect.left < region.right && rect.bottom > region.top && rect.top < region.bottom)
-  const lang = localeOf(document.documentElement.lang)
-  const range = document.createRange()
+  return withGlassFrameCache(() => {
+    const { origin, region, pinnedIn, skip, onStale, cacheKey = document.documentElement.className, found } = options
+    const originX = origin.left
+    const originY = origin.top
+    const deferred: { element: Element; opacity: number }[] = []
+    const intersects = (rect: DOMRect) =>
+      !region || (rect.right > region.left && rect.left < region.right && rect.bottom > region.top && rect.top < region.bottom)
+    const lang = localeOf(document.documentElement.lang)
+    const range = document.createRange()
 
-  const walk = (element: Element, parentOpacity: number, isDeferred = false, style = getComputedStyle(element), measured?: DOMRect) => {
+    const walk = (element: Element, parentOpacity: number, isDeferred = false, style = getFrameComputedStyle(element), measured?: DOMRect) => {
     if (skip?.(element)) return
     // (Each of these is read once: a computed value is worked out again on every read.)
     const display = style.display
@@ -835,7 +837,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
           children.push({ node, childStyle: null, layer: 1, z: 0 })
           continue
         }
-        const childStyle = getComputedStyle(node)
+        const childStyle = getFrameComputedStyle(node)
         // Most siblings on the way down to the region lie outside it, and nothing of such a box is
         // painted (see `walk`): it is left out here, before its place among its siblings is worked
         // out, which takes most of what is read of an element. Kept whatever its box: an element
@@ -844,7 +846,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
         let rect: DOMRect | undefined
         const position = childStyle.position
         if (position !== 'fixed' && position !== 'sticky' && childStyle.display !== 'contents') {
-          rect = node.getBoundingClientRect()
+          rect = getFrameBoundingClientRect(node)
           if (isEmpty(rect) || !intersects(rect)) continue
         }
         const [layer, z] = layerOf(childStyle, inFlexOrGrid)
@@ -867,7 +869,7 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
       return
     }
     // (Nothing on the page moves during a walk: a box measured among its siblings is still right.)
-    const rect = measured ?? element.getBoundingClientRect()
+    const rect = measured ?? getFrameBoundingClientRect(element)
     // Screen-reader-only text (a 1 px square) and empty boxes are not painted, a hairline is;
     // nothing outside the region is visited.
     if (isEmpty(rect) || !intersects(rect)) return
@@ -1040,12 +1042,13 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
   walk(root, 1)
   for (let i = 0; i < deferred.length; i++) {
     if (pinnedIn) {
-      const rect = deferred[i].element.getBoundingClientRect()
+      const rect = getFrameBoundingClientRect(deferred[i].element)
       if (!(rect.right > pinnedIn.left && rect.left < pinnedIn.right && rect.bottom > pinnedIn.top && rect.top < pinnedIn.bottom)) continue
     }
     walk(deferred[i].element, deferred[i].opacity, true)
   }
   ctx.globalAlpha = 1
+  })
 }
 
 /**
