@@ -113,10 +113,10 @@ body {
 }
 
 @layer base {
-  /* Theme-Aware Keyboard Focus Ring */
+  /* Suppress intrusive browser/global focus outlines */
+  :focus,
   :focus-visible {
-    outline: 2px solid var(--uxu-primary);
-    outline-offset: 2px;
+    outline: none;
   }
 
   input:focus-visible,

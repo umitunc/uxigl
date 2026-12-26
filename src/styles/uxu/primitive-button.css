@@ -29,6 +29,21 @@
   cursor: not-allowed;
 }
 
+.uxu-btn__label,
+.uxu-btn__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: inherit;
+}
+
+.uxu-btn__icon,
+.uxu-btn__label > svg,
+.uxu-btn > svg {
+  flex-shrink: 0;
+}
+
 /* Button Sizes */
 .uxu-btn--xs {
   min-height: 28px;
