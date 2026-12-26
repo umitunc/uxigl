@@ -109,6 +109,13 @@ export function useWindowManager({
   const highlightTimerRef = useRef<number | null>(null);
 
   const allocateZ = useCallback((count = 1): number => {
+    const highestCurrent = windowsRef.current.reduce(
+      (maxZ, w) => Math.max(maxZ, Number.isFinite(w.zIndex) ? w.zIndex : WINDOW_Z_BASE),
+      WINDOW_Z_BASE
+    );
+    if (highestCurrent > topZRef.current) {
+      topZRef.current = highestCurrent;
+    }
     if (topZRef.current + count > WINDOW_Z_MAX) {
       const normalized = normalizeWindowZIndices(windowsRef.current);
       windowsRef.current = normalized.windows;
@@ -187,7 +194,7 @@ export function useWindowManager({
         return;
       }
       const nextZ = allocateZ(1);
-      const existingWin = windows.find((w) => w.appId === appId);
+      const existingWin = windowsRef.current.find((w) => w.appId === appId);
       if (existingWin && !existingWin.minimized) {
         if (highlightTimerRef.current !== null) window.clearTimeout(highlightTimerRef.current);
         setHighlightedWindowId(existingWin.id);
@@ -251,13 +258,24 @@ export function useWindowManager({
     const visible = windowsRef.current.filter((w) => !w.minimized);
     const currentTop =
       visible.length > 0
-        ? visible.reduce((best, cur) => (cur.zIndex >= best.zIndex ? cur : best))
+        ? visible.reduce((best, cur) => {
+            if (Boolean(cur.fullscreen) !== Boolean(best.fullscreen)) {
+              return cur.fullscreen ? cur : best;
+            }
+            return cur.zIndex >= best.zIndex ? cur : best;
+          })
         : null;
     if (currentTop?.id === winId && currentTop.zIndex <= WINDOW_Z_MAX) {
       return;
     }
     const nextZ = allocateZ(1);
-    setWindows((prev) => prev.map((w) => (w.id === winId ? { ...w, zIndex: nextZ } : w)));
+    setWindows((prev) =>
+      prev.map((w) => {
+        if (w.id === winId) return { ...w, zIndex: nextZ };
+        if (w.fullscreen) return { ...w, fullscreen: false };
+        return w;
+      })
+    );
   };
 
   const closeWindow = (winId: string) => {

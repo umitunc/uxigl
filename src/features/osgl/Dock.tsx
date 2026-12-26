@@ -124,13 +124,40 @@ export function Dock({
 
   const useDarkDockGlass = isDark;
   const dockGlyphSize = Math.max(16, Math.min(36, Math.round(27 * (iconGlyphScale / 100))));
+  const recentlyFocusedAppRef = React.useRef<{ appId: string; at: number } | null>(null);
+
+  const topVisibleWindow = React.useMemo(() => {
+    const visible = windows.filter((w) => !w.minimized);
+    if (visible.length === 0) return null;
+    return visible.reduce((best, cur) => {
+      if (Boolean(cur.fullscreen) !== Boolean(best.fullscreen)) {
+        return cur.fullscreen ? cur : best;
+      }
+      return cur.zIndex >= best.zIndex ? cur : best;
+    });
+  }, [windows]);
+
+  const handleDockItemClick = (appId: string) => {
+    const isAlreadyFocused = topVisibleWindow?.appId === appId;
+    if (!isAlreadyFocused) {
+      recentlyFocusedAppRef.current = { appId, at: Date.now() };
+    }
+    onOpenApp(appId);
+  };
 
   const handleDockItemDoubleClick = (appId: string) => {
     if (!onMinimizeApp) return;
-    const activeWin = windows
-      .filter((w) => w.appId === appId && !w.minimized)
-      .sort((a, b) => b.zIndex - a.zIndex)[0];
-    if (activeWin) onMinimizeApp(activeWin.id);
+    const recent = recentlyFocusedAppRef.current;
+    if (recent && recent.appId === appId && Date.now() - recent.at < 500) {
+      recentlyFocusedAppRef.current = null;
+      return;
+    }
+    // Only minimize when the target window is already top-most & focused; otherwise raise it.
+    if (topVisibleWindow && topVisibleWindow.appId === appId) {
+      onMinimizeApp(topVisibleWindow.id);
+      return;
+    }
+    onOpenApp(appId);
   };
 
   return (
@@ -222,7 +249,7 @@ export function Dock({
             onMouseLeave={() => mag.setHoveredIdx((prev) => (prev === idx ? null : prev))}
             onFocus={() => mag.setHoveredIdx(idx)}
             onBlur={() => mag.setHoveredIdx((prev) => (prev === idx ? null : prev))}
-            onClick={() => onOpenApp(app.id)}
+            onClick={() => handleDockItemClick(app.id)}
             onDoubleClick={() => handleDockItemDoubleClick(app.id)}
             style={{
               position: 'relative', isolation: liquidGlassActive ? 'isolate' : undefined, width: 46, height: 46, padding: 0, borderRadius: 13,
@@ -296,7 +323,7 @@ export function Dock({
                 onMouseLeave={() => mag.setHoveredIdx((prev) => (prev === idx ? null : prev))}
                 onFocus={() => mag.setHoveredIdx(idx)}
                 onBlur={() => mag.setHoveredIdx((prev) => (prev === idx ? null : prev))}
-                onClick={() => onOpenApp(app.id)}
+                onClick={() => handleDockItemClick(app.id)}
             onDoubleClick={() => handleDockItemDoubleClick(app.id)}
                 style={{
                   position: 'relative', isolation: liquidGlassActive ? 'isolate' : undefined, width: 46, height: 46, padding: 0, borderRadius: 13,

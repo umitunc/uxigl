@@ -87,9 +87,12 @@ export function buildOpenedWindowList(params: {
 }): FloatingWindowState[] {
   const existing = params.prev.find((w) => w.appId === params.appId);
   if (existing) {
-    return params.prev.map((w) =>
-      w.id === existing.id ? { ...w, minimized: false, zIndex: params.nextZ } : w
-    );
+    return params.prev.map((w) => {
+      if (w.id === existing.id) return { ...w, minimized: false, zIndex: params.nextZ };
+      // Demote any other fullscreen window so the focused window rises to the top cleanly.
+      if (w.fullscreen) return { ...w, fullscreen: false };
+      return w;
+    });
   }
 
   const appMeta = params.apps.find((a) => a.id === params.appId);
@@ -139,7 +142,7 @@ export function buildOpenedWindowList(params: {
     params.vw,
     params.vh
   );
-  let baseList = params.prev;
+  let baseList = params.prev.map((w) => (w.fullscreen ? { ...w, fullscreen: false } : w));
   if (baseList.length >= MAX_OPEN_WINDOWS) {
     // Evict the oldest/lowest-priority background window (minimized first, then lowest zIndex)
     const sorted = [...baseList].sort((a, b) => {

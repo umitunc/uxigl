@@ -15,3 +15,10 @@
    `OSWorkspaceShellProps` API tablosu ve `OSWorkspaceApp` sözleşmesi.
 3. [**Features, Widgets & WebGL Wallpapers (`docs/osgl/FEATURES_AND_WALLPAPERS.md`)**](./osgl/FEATURES_AND_WALLPAPERS.md)  
    WASM Pencere Yöneticisi, Masaüstü Izgarası & Klasörler, Akıllı Dock, 20px Widget Sistemi, 7 WebGL Duvar Kağıdı, OS Tema Stüdyosu, Spotlight (`⌘K`), Kalıcılık ve bağımsız `OSAuroraCanvas`.
+
+---
+
+## Window Focus, Dock & Responsive TopMenuBar Notes (TR / EN)
+
+- **Dock Odak & Fullscreen Önceliği / Dock Focus & Fullscreen Demotion:** Altta kalan (`occluded`) veya `fullscreen` (`zIndex: 3100+`) başka bir pencerenin arkasındaki açık pencerenin Dock ikonuna tek tıklandığında pencere en üst geçerli katmana taşınır ve arka plandaki `fullscreen` pencere temiz biçimde normal katmana indirilir (TopMenuBar/Dock katmanı bozulmaz). Dock çift-tık küçültme (`minimize`) yalnızca ilgili pencere **zaten en üstte ve odakta** iken tetiklenir; altta kalan pencereye çift tıklandığında küçültmek yerine öne getirir.
+- **`1024px` (`<= 1120px`) Kompakt Üst Menü Barı / Compact TopMenuBar Breakpoint:** `1024x768` gibi orta genişlikteki ekranlarda sol marka/menü grubu ile sağ aksiyon grubunun çakışmasını önlemek için `<= 1120px` kırılımında `brandSubtitle` rozeti ve `Klasik` buton metni otomatik gizlenir (ikon + erişilebilir `aria-label` korunur), marka başlığı `ellipsis` ile kırpılır ve sol/sağ boşluklar sıkılaştırılır (`0px` çakışma).

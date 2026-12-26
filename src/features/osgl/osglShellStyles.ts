@@ -144,6 +144,15 @@ export const OSGL_SHELL_CSS = `
   .osgl-menubar-btn:hover {
     background-color: var(--osgl-bar-pill-bg) !important;
   }
+  @media (max-width: 1120px) {
+    .osgl-top-menubar { padding: 0 10px !important; gap: 6px !important; }
+    .osgl-top-menubar-left { gap: 3px !important; }
+    .osgl-top-menubar-brand { max-width: 168px !important; }
+    .osgl-top-menubar-subtitle,
+    .osgl-top-menubar-classic-label { display: none !important; }
+    .osgl-menubar-btn { padding: 4px 7px !important; font-size: 12px !important; }
+    .osgl-top-menubar-right { gap: 2px !important; }
+  }
   .osgl-window-shell:has(.sheetgl-container--fullscreen) { z-index: 3200 !important; }
   .osgl-window-body:has(.sheetgl-container--fullscreen) { z-index: 20 !important; }
   .osgl-window-body:not(:has(.sheetgl-container--fullscreen)) {
