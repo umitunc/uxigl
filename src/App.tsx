@@ -366,7 +366,7 @@ export const App: React.FC = () => {
             flex: 1,
             minWidth: 0,
             width: '100%',
-            height: '100vh',
+            height: '100%',
             overflowY: 'auto',
             overflowX: 'hidden',
           }}
@@ -385,7 +385,7 @@ export const App: React.FC = () => {
             flex: 1,
             minWidth: 0,
             width: '100%',
-            height: '100vh',
+            height: '100%',
             overflowY: 'auto',
             overflowX: 'hidden',
           }}
@@ -411,7 +411,7 @@ export const App: React.FC = () => {
                   position: 'relative',
                   zIndex: 10,
                   width: '100%',
-                  height: '100vh',
+                  height: '100%',
                   overflowY: 'auto',
                 }
           }
