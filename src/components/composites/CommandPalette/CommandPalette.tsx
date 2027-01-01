@@ -28,6 +28,8 @@ export interface CommandActionItem {
   icon?: React.ReactNode;
   /** Optional keyboard shortcut badge string (e.g. `'G A'`, `'⌘K'`). */
   shortcut?: string;
+  /** Optional hidden search keywords matched during filtering without rendering in the row. */
+  keywords?: readonly string[];
   /** Callback executed when the command is triggered via click or `Enter`. */
   onSelect: () => void;
 }
@@ -139,7 +141,12 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     const q = query.trim();
     if (!q) return actions;
     return actions.filter((item) =>
-      matchesTrSearch([item.title, item.subtitle, item.category].filter(Boolean).join(' '), q)
+      matchesTrSearch(
+        [item.title, item.subtitle, item.category, ...(item.keywords ?? [])]
+          .filter(Boolean)
+          .join(' '),
+        q
+      )
     );
   }, [actions, query]);
 

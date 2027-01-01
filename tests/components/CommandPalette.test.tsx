@@ -180,4 +180,64 @@ describe('CommandPalette', () => {
     expect(options).toHaveLength(1);
     expect(options[0]).toHaveTextContent('Dashboard Genel Bakış');
   });
+
+  it('matches hidden keywords (IDs, Turkish diacritics/case) without rendering them and preserves omitted/empty keywords', async () => {
+    const user = userEvent.setup();
+    const onSelectInvoice = vi.fn();
+    const actions: CommandActionItem[] = [
+      {
+        id: 'cmd-invoice',
+        title: 'Fatura Detayı',
+        subtitle: 'Muhasebe kaydı',
+        category: 'Finans',
+        keywords: ['INV-2026-0042', 'Tahsilat', 'İstanbul Şube'],
+        onSelect: onSelectInvoice,
+      },
+      {
+        id: 'cmd-empty-kw',
+        title: 'Ayarlar',
+        category: 'Sistem',
+        keywords: [],
+        onSelect: vi.fn(),
+      },
+      {
+        id: 'cmd-no-kw',
+        title: 'Raporlar',
+        category: 'Analiz',
+        onSelect: vi.fn(),
+      },
+    ];
+
+    render(
+      <CommandPalette
+        open={true}
+        onClose={vi.fn()}
+        actions={actions}
+        placeholder="Komut ara..."
+      />
+    );
+
+    const searchInput = screen.getByRole('textbox', { name: 'Komut ara...' });
+
+    // Hidden ID keyword matches without appearing in visible option text
+    await user.type(searchInput, '2026-0042');
+    let options = screen.getAllByRole('option');
+    expect(options).toHaveLength(1);
+    expect(options[0]).toHaveTextContent('Fatura Detayı');
+    expect(options[0]).not.toHaveTextContent('INV-2026-0042');
+
+    // Turkish diacritic & case-insensitive cross-field search (title + hidden keyword)
+    await user.clear(searchInput);
+    await user.type(searchInput, 'istanbul sube fatura');
+    options = screen.getAllByRole('option');
+    expect(options).toHaveLength(1);
+    expect(options[0]).toHaveTextContent('Fatura Detayı');
+
+    // Items without keywords or with empty keywords continue filtering normally
+    await user.clear(searchInput);
+    await user.type(searchInput, 'raporlar');
+    options = screen.getAllByRole('option');
+    expect(options).toHaveLength(1);
+    expect(options[0]).toHaveTextContent('Raporlar');
+  });
 });
