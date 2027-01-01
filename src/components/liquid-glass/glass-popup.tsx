@@ -183,8 +183,8 @@ const CSS = `
 ${TEMPO_CSS}
 ${[...RIDE, '--glass-list-lit'].map((name) => `@property ${name}{syntax:'*';inherits:false}`).join('\n')}
 [data-glass-popup]{isolation:isolate;overflow:visible!important;background:transparent}
-[data-glass-popup][data-glass-off]{background:rgb(255 255 255 / .86);border:1px solid rgb(0 0 0 / .1);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-:is(.dark,[data-theme=dark]) [data-glass-popup][data-glass-off]{background:rgb(23 23 23 / .86);border-color:rgb(255 255 255 / .14)}
+[data-glass-popup][data-glass-off]{background:rgb(255 255 255 / .86);color:rgb(23 23 23);border:1px solid rgb(0 0 0 / .1);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+:is(.dark,[data-theme=dark]) [data-glass-popup][data-glass-off]{background:rgb(23 23 23 / .86);color:rgb(245 245 245);border-color:rgb(255 255 255 / .14)}
 [data-glass-popup]:not([data-glass-off]) :is([role=listbox],[role=menu],[data-glass-list]){opacity:var(--glass-out,0)}
 [data-glass-popup]:not([data-glass-off]) :is([role=option],[role=menuitem],[data-glass-item]){--glass-in:clamp(0,calc((var(--glass-items,0) - min(var(--glass-i,0),${LAST_STAGGERED_PLACE}) * var(--glass-gap)) / var(--glass-fade)),1);opacity:calc(var(--glass-base,1) * var(--glass-in));translate:0 calc((1 - var(--glass-in)) * 6px)}
 [data-glass-popup] :is([role=option],[role=menuitem],[data-glass-item])[data-disabled]{--glass-base:.4}
@@ -1537,6 +1537,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     const e = getGlassEngine()
     if (!e) {
       el.dataset.glassOff = ''
+      syncPopupFallbackTone(el)
       return () => {}
     }
     delete el.dataset.glassOff
@@ -1621,6 +1622,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       },
       lost: () => {
         el.dataset.glassOff = ''
+        syncPopupFallbackTone(el)
       },
     }
     panelView = view
@@ -1680,7 +1682,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
       ro.disconnect()
       io.disconnect()
       release()
-      delete el.dataset.glassTone
+      if (!('glassOff' in el.dataset)) delete el.dataset.glassTone
       delete el.dataset.glassArriving
       for (const name of ['--glass-out', '--glass-items', '--glass-gap', '--glass-fade']) el.style.removeProperty(name)
       const list = listOf()
@@ -1758,6 +1760,23 @@ export const GlassPopupContext = createContext<GlassPopup | null>(null)
 
 const canvasStyle = { position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 } as const
 
+/** Resolves `'dark' | 'light'` fallback tone from document theme attributes or scoped dark ancestors. */
+function resolvePopupFallbackTone(popupEl: HTMLElement): 'dark' | 'light' {
+  if (typeof document === 'undefined') return 'light'
+  const root = document.documentElement
+  const isDark =
+    root.classList.contains('dark') ||
+    root.getAttribute('data-theme') === 'dark' ||
+    popupEl.closest('.dark, [data-theme="dark"]') !== null
+  return isDark ? 'dark' : 'light'
+}
+
+/** Keeps `[data-glass-popup]` `data-glass-tone` synchronized in CSS fallback mode. */
+function syncPopupFallbackTone(popupEl: HTMLElement): void {
+  const tone = resolvePopupFallbackTone(popupEl)
+  if (popupEl.dataset.glassTone !== tone) popupEl.dataset.glassTone = tone
+}
+
 /** The surface's share of the glass: the first child of the popup's content. */
 export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
   const liquidGlassActive = useLiquidGlassActive()
@@ -1767,11 +1786,23 @@ export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
 
   useIsomorphicLayoutEffect(() => {
     const popupEl = holdRef.current?.parentElement
+    if (!popupEl) return
     if (!liquidGlassActive) {
-      if (popupEl) popupEl.dataset.glassOff = ''
-      return
+      popupEl.dataset.glassOff = ''
+      syncPopupFallbackTone(popupEl)
+      if (typeof MutationObserver === 'undefined' || typeof document === 'undefined') {
+        return () => {
+          delete popupEl.dataset.glassTone
+        }
+      }
+      const mo = new MutationObserver(() => syncPopupFallbackTone(popupEl))
+      mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-theme'] })
+      return () => {
+        mo.disconnect()
+        delete popupEl.dataset.glassTone
+      }
     }
-    if (popupEl) delete popupEl.dataset.glassOff
+    delete popupEl.dataset.glassOff
   }, [liquidGlassActive])
 
   useEffect(() => (liquidGlassActive ? morph.setPanel(canvasRef.current, holdRef.current, shadowRef.current) : undefined), [morph, liquidGlassActive])

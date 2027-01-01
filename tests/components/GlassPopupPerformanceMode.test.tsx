@@ -63,7 +63,11 @@ beforeAll(() => {
 });
 
 beforeEach(() => { vi.restoreAllMocks(); });
-afterEach(() => { cleanup(); });
+afterEach(() => {
+  cleanup();
+  document.documentElement.classList.remove('dark');
+  document.documentElement.removeAttribute('data-theme');
+});
 
 afterAll(() => {
   globalThis.ResizeObserver = originalResizeObserver;
@@ -214,6 +218,7 @@ describe('GlassPopup Performance Mode (active={false}) fallback & live toggle', 
     rerender(ui(false));
 
     expect(popup).toHaveAttribute('data-glass-off', '');
+    expect(popup).toHaveAttribute('data-glass-tone', 'light');
     expect(document.querySelectorAll('canvas')).toHaveLength(0);
     expect(removed).toHaveLength(2);
     expect(popup.style.getPropertyValue('--glass-out')).toBe('');
@@ -224,11 +229,62 @@ describe('GlassPopup Performance Mode (active={false}) fallback & live toggle', 
     expect(shadow!.style.getPropertyValue('border-radius')).toBe('');
     expect(shadow!.style.getPropertyValue('opacity')).toBe('');
 
-    // Live toggle: Performance -> Quality
+    // Live toggle: Performance -> Quality (cleans up fallback tone & observer)
     rerender(ui(true));
 
     expect(popup).not.toHaveAttribute('data-glass-off');
+    expect(popup).not.toHaveAttribute('data-glass-tone');
     expect(document.querySelectorAll('canvas')).toHaveLength(2);
     expect(added).toHaveLength(4);
+  });
+
+  it('syncs data-glass-tone="dark" for .dark and data-theme="dark", updates live, and injects WCAG contrast CSS', async () => {
+    document.documentElement.classList.add('dark');
+    const { unmount } = render(
+      <LiquidGlassProvider active={false}>
+        <GlassSelect label="Hesap" options={[{ value: 'kasa', label: 'Ana Kasa' }]} />
+        <GlassPopover defaultOpen>
+          <GlassPopoverTrigger>Filtre</GlassPopoverTrigger>
+          <GlassPopoverContent><div>İçerik</div></GlassPopoverContent>
+        </GlassPopover>
+        <GlassDropdownMenu defaultOpen>
+          <GlassDropdownMenuTrigger>Menü</GlassDropdownMenuTrigger>
+          <GlassDropdownMenuContent><GlassDropdownMenuItem>Sil</GlassDropdownMenuItem></GlassDropdownMenuContent>
+        </GlassDropdownMenu>
+      </LiquidGlassProvider>,
+    );
+
+    fireEvent.click(screen.getByRole('combobox'));
+
+    const popups = await waitFor(() => {
+      const els = Array.from(document.querySelectorAll<HTMLElement>('[data-glass-popup]'));
+      expect(els).toHaveLength(3);
+      return els;
+    });
+
+    for (const el of popups) {
+      expect(el).toHaveAttribute('data-glass-off', '');
+      expect(el).toHaveAttribute('data-glass-tone', 'dark');
+    }
+
+    const stylesText = Array.from(document.querySelectorAll('style')).map((s) => s.textContent ?? '').join('\n');
+    expect(stylesText).toContain('[data-glass-popup][data-glass-off]{background:rgb(255 255 255 / .86);color:rgb(23 23 23);');
+    expect(stylesText).toContain(':is(.dark,[data-theme=dark]) [data-glass-popup][data-glass-off]{background:rgb(23 23 23 / .86);color:rgb(245 245 245);');
+
+    // Live Dark -> Light via class removal
+    document.documentElement.classList.remove('dark');
+    await waitFor(() => {
+      for (const el of popups) expect(el).toHaveAttribute('data-glass-tone', 'light');
+    });
+
+    // Live Light -> Dark via data-theme="dark"
+    document.documentElement.setAttribute('data-theme', 'dark');
+    await waitFor(() => {
+      for (const el of popups) expect(el).toHaveAttribute('data-glass-tone', 'dark');
+    });
+
+    // Cleanup on unmount disconnects observer without throwing on later theme mutations
+    unmount();
+    document.documentElement.setAttribute('data-theme', 'light');
   });
 });
