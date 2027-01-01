@@ -355,6 +355,9 @@ export function useThemeStudioDraft(props: OSThemeStudioProps) {
       value: ThemeStudioDraftValues[K]
     ) => {
       setSavedNotice(false);
+      if (key === 'qualityMode') {
+        props.theme.setAutoPersist?.(false);
+      }
       props.onThemePreviewChange?.();
       setDraft((prev) => ({ ...prev, [key]: value }));
       applyFieldToProps(key, value, props);

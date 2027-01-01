@@ -77,6 +77,21 @@ function readImageFileAsDataUrl(file: File, maxDim: number, preferPng = false): 
   });
 }
 
+const THEME_PREFS_STORAGE_KEY = 'uxu.theme.preferences';
+
+function hasPersistedThemePreferences(scopeKey?: string): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    const cleaned = scopeKey?.trim();
+    if (cleaned && window.localStorage.getItem(`${THEME_PREFS_STORAGE_KEY}.${cleaned}`) !== null) {
+      return true;
+    }
+    return window.localStorage.getItem(THEME_PREFS_STORAGE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 export function useDesktopState({
   apps,
   dockAppIds,
@@ -128,7 +143,30 @@ export function useDesktopState({
   const [customBgUrl, setCustomBgUrl] = useState(savedState?.customBgUrl ?? '');
   const [uploadedBgDataUrl, setUploadedBgDataUrl] = useState<string>(savedState?.uploadedBgDataUrl ?? '');
   const [customAppIcons, setCustomAppIcons] = useState<Record<string, string>>(savedState?.customAppIcons ?? {});
-  const [qualityMode, setQualityMode] = useState<QualityMode>(savedState?.qualityMode ?? 'quality');
+  const qualityMode: QualityMode = theme.preferences.webglEnabled ? 'quality' : 'performance';
+  const setQualityMode = useCallback(
+    (next: QualityMode) => {
+      theme.setWebglEnabled(next === 'quality');
+    },
+    [theme.setWebglEnabled]
+  );
+
+  // One-time legacy migration: if OSGL previously persisted `qualityMode` while ThemeProvider
+  // had no stored preference yet, align `theme.preferences.webglEnabled` once without overriding
+  // an explicit ThemeProvider preference.
+  const migratedQualityScopeRef = useRef<string | null>(null);
+  useEffect(() => {
+    const key = scopeKey ?? '__default__';
+    if (migratedQualityScopeRef.current === key) return;
+    migratedQualityScopeRef.current = key;
+    if (!savedState?.qualityMode || hasPersistedThemePreferences(scopeKey)) return;
+    const legacyWebgl = savedState.qualityMode === 'quality';
+    if (legacyWebgl !== theme.preferences.webglEnabled) {
+      theme.setWebglEnabled(legacyWebgl);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scopeKey]);
+
   const [dockVisible, setDockVisible] = useState<boolean>(savedState?.dockVisible ?? true);
   const [widgetsVisible, setWidgetsVisible] = useState<boolean>(savedState?.widgetsVisible ?? true);
 
