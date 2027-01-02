@@ -19,6 +19,7 @@ import { useMemo, type CSSProperties, type HTMLAttributes, type ReactNode } from
 
 import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
 import { useGlassSurface, type GlassLook, type GlassSurface } from './glass-surface'
+import { useLiquidGlassActive, useLiquidGlassPerformanceMode } from '../../providers/LiquidGlassContext'
 
 export type GlassCardProps = {
   children?: ReactNode
@@ -89,9 +90,16 @@ const fallback: Record<GlassMaterial, string> = {
   tinted: '',
 }
 
+const perfFallback: Record<GlassMaterial, string> = {
+  clear: 'border border-black/12 bg-white text-neutral-900 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-100',
+  tinted: '',
+}
+
 const AMOUNT = { clear: 0, default: 0.5, tinted: 1 }
 
 export function GlassCard({ children, material = 'clear', surface: ownSurface, tintAmount = 'default', tintColor, adaptive = true, tint, blur: ownBlur, live = false, optics, className = '', style, ...rest }: GlassCardProps) {
+  const liquidGlassActive = useLiquidGlassActive()
+  const isPerfMode = useLiquidGlassPerformanceMode() && !liquidGlassActive
   // (A tint, a frost or optics of yours are those of `liquid`.)
   const around = useGlassSurface(ownSurface === 'clear' ? undefined : ownSurface, tint === undefined && ownBlur === undefined && !optics ? 'frosted' : 'liquid')
   const surface = ownSurface === 'clear' ? ownSurface : around
@@ -124,11 +132,19 @@ export function GlassCard({ children, material = 'clear', surface: ownSurface, t
     [optics, tint],
   )
   return (
-    <div data-glass-host="" className={`${corners} ${fallback[material]} ${className}`} style={{ ...look, ...style }} {...rest}>
+    <div
+      data-glass-host={isPerfMode ? undefined : ''}
+      data-glass-off={isPerfMode ? '' : undefined}
+      className={`relative ${corners} ${(isPerfMode ? perfFallback : fallback)[material]} ${className}`}
+      style={{ ...look, ...style }}
+      {...rest}
+    >
       {/* The glass layer must be the host's first child. */}
-      <GlassLayer material={material} surface={surface} darkSurface={surface === 'hybrid' ? 'liquid' : undefined} look={made} tint={tint ?? TINT} blur={blur} live={live} swell={false} optics={glass} />
+      {liquidGlassActive && (
+        <GlassLayer material={material} surface={surface} darkSurface={surface === 'hybrid' ? 'liquid' : undefined} look={made} tint={tint ?? TINT} blur={blur} live={live} swell={false} optics={glass} />
+      )}
       {/* The drop shadow, under the glass: an outer box-shadow never paints inside its own box. (The `frosted` and `clear` faces cast their own; a `hybrid` card has that face on a light page only, and is the kit's own card on a dark one.) */}
-      {((surface !== 'frosted' && surface !== 'clear') || material !== 'clear') && (
+      {!isPerfMode && ((surface !== 'frosted' && surface !== 'clear') || material !== 'clear') && (
         <span
           aria-hidden
           className={`pointer-events-none absolute inset-0 rounded-[inherit] ${surface === 'hybrid' && material === 'clear' ? 'hidden dark:block [[data-glass-tone=dark]>&]:block [[data-glass-tone=light]>&]:hidden' : ''}`}

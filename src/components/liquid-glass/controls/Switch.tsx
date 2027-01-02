@@ -75,7 +75,7 @@ export function Switch({
   const drag = useRef<{ id: number; startX: number; startPos: number; moved: boolean; rectLeft: number; trail: { x: number; t: number }[] } | null>(null)
   const pointerToggled = useRef(false)
 
-  const { canvasRef, failed } = useGlassCanvas({
+  const { canvasRef, failed, isPerfMode } = useGlassCanvas({
     width: (TRACK.w + MARGIN.x * 2) * unit,
     height: (TRACK.h + MARGIN.top + MARGIN.bottom) * unit,
     unit,
@@ -177,6 +177,7 @@ export function Switch({
       disabled={disabled}
       name={name}
       aria-label={ariaLabel}
+      data-glass-off={isPerfMode ? '' : undefined}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
@@ -184,19 +185,20 @@ export function Switch({
       className={`relative shrink-0 cursor-pointer touch-none rounded-full disabled:cursor-not-allowed disabled:opacity-40 ${focusRing}`}
       style={{ width: w, height: h }}
     >
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute"
-        style={{
-          left: -MARGIN.x * unit,
-          top: -MARGIN.top * unit,
-          width: (TRACK.w + MARGIN.x * 2) * unit,
-          height: (TRACK.h + MARGIN.top + MARGIN.bottom) * unit,
-          visibility: failed ? 'hidden' : undefined,
-        }}
-      />
-      {/* Without WebGL2: the same track and knob in plain CSS. */}
+      {!failed && (
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute"
+          style={{
+            left: -MARGIN.x * unit,
+            top: -MARGIN.top * unit,
+            width: (TRACK.w + MARGIN.x * 2) * unit,
+            height: (TRACK.h + MARGIN.top + MARGIN.bottom) * unit,
+          }}
+        />
+      )}
+      {/* Without WebGL2 or in Performance Mode: the same track and knob in plain CSS. */}
       {failed && (
         <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-full bg-[#c6c5c9] dark:bg-[#34353b]">
           <span className="absolute inset-0 motion-safe:transition-opacity motion-safe:duration-200" style={{ background: color ?? glassTokens.light.accent, opacity: on ? 1 : 0 }} />

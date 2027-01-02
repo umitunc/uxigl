@@ -44,6 +44,8 @@
 
 import { isValidElement, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react'
 
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
+
 import { drawAround, drawDom } from './dom-snapshot'
 import {
   BUD,
@@ -78,7 +80,7 @@ import {
   subscribeAncestorMotionEnd,
 } from './glass-frame-cache'
 import { FROSTED, faceOf, frameOf, labelsOn, useGlassSurface, type GlassLook, type GlassSurface } from './glass-surface'
-import { useLiquidGlassActive } from '../../providers/LiquidGlassContext'
+import { useLiquidGlassActive, useLiquidGlassPerformanceMode } from '../../providers/LiquidGlassContext'
 
 export type GlassMaterial = 'clear' | 'tinted'
 export type GlassDroplet = 'none' | 'apart' | 'merged'
@@ -343,13 +345,15 @@ const GROW_WIDE = 128
 export const GLASS_CSS = `
 ${TEMPO_CSS}
 /* Layered, so a utility class on the host (absolute, fixed) still wins over relative. */
-@layer components{:where([data-glass-host]){position:relative;isolation:isolate}}
+@layer components{:where([data-glass-host],[data-glass-off]){position:relative;isolation:isolate}}
 /* Unlayered on purpose: once the glass draws, it must beat the host's own fill utilities. */
 /* No grey flash on a tap: the glass answers the press itself. */
-[data-glass-host],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
+[data-glass-host],[data-glass-off],[data-glass-anchor]{-webkit-tap-highlight-color:transparent}
 [data-glass-host][data-glass-ready]{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Focus as an outline: the reset above clears box-shadow, focus rings included, and forced colors draws no shadows. Unlayered, so it beats a host's outline-none. */
-[data-glass-host]:focus-visible{outline:2px solid #3291FF;outline-offset:2px}
+[data-glass-host]:focus-visible,[data-glass-off]:focus-visible{outline:2px solid #3291FF;outline-offset:2px}
+[data-glass-off]:not([data-glass-popup]),[data-glass-off] [data-glass-fallback]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+[data-glass-popup][data-glass-off]{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 @keyframes glass-marquee{to{transform:translateX(-50%)}}
 [data-glass-marquee]{animation:glass-marquee var(--glass-marquee-duration,5s) linear infinite}
 /* Swapped labels and icons rise from a soft blur; a check draws itself in. */
@@ -586,6 +590,7 @@ export function GlassLayer({
   resampleOnHover = true,
 }: GlassLayerProps) {
   const liquidGlassActive = useLiquidGlassActive()
+  const isPerfMode = useLiquidGlassPerformanceMode() && !liquidGlassActive
   const effectiveDisabled = disabled || !liquidGlassActive
   const given = useGlassSurface(ownSurface === 'clear' ? undefined : ownSurface)
   const around = ownSurface === 'clear' ? ownSurface : given
@@ -602,6 +607,29 @@ export function GlassLayer({
   // Over text the glass covers more, unless its owner says how much (see OVER_TEXT).
   const covers = !surfaced && ownTint === undefined && ownBlur === undefined && optics?.dark?.tint === undefined
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const offRef = useRef<HTMLTemplateElement>(null)
+  const hadHostRef = useRef(false)
+
+  useIsomorphicLayoutEffect(() => {
+    if (!isPerfMode) {
+      const host = canvasRef.current?.parentElement ?? offRef.current?.parentElement
+      if (host) {
+        delete host.dataset.glassOff
+        if (hadHostRef.current && !host.hasAttribute('data-glass-host')) {
+          host.setAttribute('data-glass-host', '')
+        }
+      }
+      hadHostRef.current = false
+      return
+    }
+    const host = offRef.current?.parentElement
+    if (!host) return
+    if (host.hasAttribute('data-glass-host')) {
+      hadHostRef.current = true
+      host.removeAttribute('data-glass-host')
+    }
+    host.dataset.glassOff = ''
+  })
   // The droplet mode changes without rebuilding the glass, so the change itself animates.
   const dropletRef = useRef(droplet)
   dropletRef.current = droplet
@@ -1558,11 +1586,15 @@ export function GlassLayer({
   return (
     <>
       <GlassStyles />
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        style={{ position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
-      />
+      {effectiveDisabled ? (
+        <template ref={offRef} data-glass-layer-off="" />
+      ) : (
+        <canvas
+          ref={canvasRef}
+          aria-hidden
+          style={{ position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
+        />
+      )}
     </>
   )
 }

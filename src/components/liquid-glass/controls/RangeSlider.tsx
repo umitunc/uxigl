@@ -167,7 +167,7 @@ export function RangeSlider({
     return { lens, x: Math.min(length - inset, Math.max(inset, s.value.x * length - lead)) }
   }
 
-  const { canvasRef, failed, invalidate } = useGlassCanvas({
+  const { canvasRef, failed, invalidate, isPerfMode } = useGlassCanvas({
     width: areaW + MARGIN.x * 2 * unit,
     height: (MARGIN.top + MARGIN.bottom) * unit,
     unit,
@@ -333,6 +333,7 @@ export function RangeSlider({
         {startIcon !== 'none' && <Icon name={startIcon} size={Math.max(14, trackHeights[size] + 4)} className="relative z-10" />}
         <SliderTrack
           ref={areaRef}
+          data-glass-off={isPerfMode ? '' : undefined}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
@@ -340,19 +341,20 @@ export function RangeSlider({
           className="relative flex-1 cursor-grab touch-none [-webkit-tap-highlight-color:transparent] rounded-full select-none active:cursor-grabbing has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-[#3291FF]"
           style={{ height: hitAreaH, touchAction: 'none' }}
         >
-          <canvas
-            ref={canvasRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute"
-            style={{
-              left: -MARGIN.x * unit,
-              top: hitAreaH / 2 - MARGIN.top * unit,
-              width: areaW + MARGIN.x * 2 * unit,
-              height: (MARGIN.top + MARGIN.bottom) * unit,
-              visibility: failed ? 'hidden' : undefined,
-            }}
-          />
-          {/* Without WebGL2: the same track and thumb in plain CSS. */}
+          {!failed && (
+            <canvas
+              ref={canvasRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute"
+              style={{
+                left: -MARGIN.x * unit,
+                top: hitAreaH / 2 - MARGIN.top * unit,
+                width: areaW + MARGIN.x * 2 * unit,
+                height: (MARGIN.top + MARGIN.bottom) * unit,
+              }}
+            />
+          )}
+          {/* Without WebGL2 or in Performance Mode: the same track and thumb in plain CSS. */}
           {failed && (
             <span aria-hidden="true" className="pointer-events-none absolute inset-0">
               <span className="absolute inset-x-0 top-1/2 -translate-y-1/2 overflow-hidden rounded-full bg-[#c6c5c9] dark:bg-[#34353b]" style={{ height: TRACK * unit }}>

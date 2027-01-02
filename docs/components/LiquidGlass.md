@@ -100,6 +100,10 @@ import { GlassExpandButton } from 'truncgil-uxigl';
 | `tempo` | `GlassTempo` | `'quick'` | Açılma geçiş temposu / Reveal transition tempo |
 | `className` / `buttonClassName` | `string` | `''` | Dış grup ve iç `<button>` için ek sınıflar / Extra classes for outer group and inner `<button>` |
 
+### Performance Mode Parity (Library-Wide Zero-Leak Contract)
+
+- **TR / EN:** Performans Modu (`active={false}` / `webglEnabled={false}` / `:root[data-webgl='false']` / `[data-reduced-motion='true']`) altında `GlassTabs` (`SegmentedControl`), `GlassSwitch`, `GlassSlider`, `GlassCheckbox`, `GlassButton`, `GlassButtonGroup`, `GlassExpandButton`, `GlassActionButton`, `GlassCard`, `GlassDialog`, `GlassBadge`, `GlassTabBar`, `GlassInput`, `GlassSearch`, `GlassAccordion`, `GlassToast`, `GlassSlideToConfirm` ve `GlassSelect`/`GlassPopover`/`GlassDropdownMenu`/`GlassMenu` tetikleyicileri `0` `[data-glass-host]`, `0` `<canvas>`, `0` `backdrop-filter` ve `0` 3B mercek/gölge üretir (`data-glass-off=""` ile Light/Dark WCAG AA/AAA yüksek kontrastlı düz yüzey çizer); `performance-mode.css` ayrıca tüm `.uxu-*` yüzeylerinde ve `[data-osgl-root='true']` masaüstünde `backdrop-filter: none` uygular. Kalite Modu (`active={true}`) davranışı %100 korunur / In Performance Mode (`active={false}` / `:root[data-webgl='false']` / `[data-reduced-motion='true']`), all `Glass*` controls, capsules, popups, `.uxu-*` glass surfaces, and `[data-osgl-root='true']` emit `0` `[data-glass-host]`, `0` `<canvas>`, `0` `backdrop-filter`, and `0` 3D lens shadows (`data-glass-off=""` flat WCAG AA/AAA Light/Dark surfaces), preserving 100% of Quality Mode (`active={true}`) styling.
+
 ### Additional Control Props (`GlassSelect`, `GlassBadge`, `GlassInput`)
 
 | Component & Prop | Type | Default | TR / EN Açıklama / Description |

@@ -25,6 +25,7 @@ import { Children, cloneElement, type ComponentProps, type ReactElement, type Re
 import type { GlassTempo } from './engine'
 import { GlassLayer, GlassSwap, type GlassMaterial, type GlassOptics } from './glass-layer'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+import { useLiquidGlassActive, useLiquidGlassPerformanceMode } from '../../providers/LiquidGlassContext'
 
 export type GlassButtonSize = 'sm' | 'md' | 'lg' | 'xl'
 
@@ -58,11 +59,18 @@ const sizes: Record<GlassButtonSize, string> = {
   xl: 'h-16 gap-2.5 px-8 text-lg [&_svg]:size-5',
 }
 
-// The look before the glass draws (first paint, and the permanent look without WebGL2).
+// The look before the glass draws (first paint in Quality Mode).
 const fallback: Record<GlassMaterial, string> = {
   // Text follows the glass's own tone once it draws, so it reads on any backdrop.
   clear:
     'border border-black/10 bg-white/60 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
+  tinted: '',
+}
+
+// Flat, high-contrast surface for Performance Mode (zero backdrop-blur, zero 3D shadow, zero canvas).
+const perfFallback: Record<GlassMaterial, string> = {
+  clear:
+    'border border-black/15 bg-white text-neutral-900 hover:bg-neutral-50 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700',
   tinted: '',
 }
 
@@ -82,17 +90,23 @@ export function GlassButton({
   type = 'button',
   ...rest
 }: GlassButtonProps) {
+  const liquidGlassActive = useLiquidGlassActive()
+  const isPerfMode = useLiquidGlassPerformanceMode() && !liquidGlassActive
   // A pill unless you bring your own corners: any `rounded-*` class replaces `rounded-full`
   // (the stylesheet's order, not the class order, would otherwise decide which one wins).
   const own = asChild ? `${(Children.only(children) as ReactElement<{ className?: string }>).props.className ?? ''} ${className}` : className
   const corners = /(^|\s)!?rounded-/.test(own) ? '' : 'rounded-full'
-  const classes = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 [&_svg]:shrink-0 ${sizes[size]} ${fallback[material]}`
+  const surfaceClass = isPerfMode ? perfFallback[material] : fallback[material]
+  const classes = `inline-flex shrink-0 cursor-pointer items-center justify-center ${corners} font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 [&_svg]:shrink-0 ${sizes[size]} ${surfaceClass}`
   // (A tint of yours, how much or its colour, is that of `liquid`.)
   const glass = useGlassSurface(surface, tint === undefined && !own.includes('--glass-tint') ? DEFAULT_SURFACE : 'liquid')
-  // The glass layer must be the host's first child.
+  const hostAttrs = isPerfMode
+    ? { 'data-glass-off': '' }
+    : { 'data-glass-host': '', 'data-glass-tempo': tempo }
+  // The glass layer must be the host's first child when Quality Mode is active.
   const content = (label: ReactNode) => (
     <>
-      <GlassLayer material={material} surface={glass} tint={tint} pull={pull} optics={optics} />
+      {liquidGlassActive && <GlassLayer material={material} surface={glass} tint={tint} pull={pull} optics={optics} />}
       {/* A label or an icon that changes comes in out of a blur, as in every glass button (GlassSwap). */}
       {icon && iconPosition === 'start' && <GlassSwap>{icon}</GlassSwap>}
       <GlassSwap>{label}</GlassSwap>
@@ -103,12 +117,12 @@ export function GlassButton({
     const child = Children.only(children) as ReactElement<{ className?: string; children?: ReactNode }>
     return cloneElement(
       child,
-      { ...rest, 'data-glass-host': '', 'data-glass-tempo': tempo, className: `${classes} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>,
+      { ...rest, ...hostAttrs, className: `${classes} ${child.props.className ?? ''} ${className}` } as Record<string, unknown>,
       content(child.props.children),
     )
   }
   return (
-    <Button data-glass-host="" data-glass-tempo={tempo} type={type} className={`${classes} ${className}`} {...rest}>
+    <Button {...hostAttrs} type={type} className={`${classes} ${className}`} {...rest}>
       {content(children)}
     </Button>
   )

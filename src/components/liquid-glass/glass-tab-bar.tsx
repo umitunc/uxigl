@@ -45,7 +45,7 @@ import { GlassLayer, stretchGlass, type GlassOptics } from './glass-layer'
 import { paintOptions } from './glass-lens'
 import { DEFAULT_SURFACE, faceOf, useGlassSurface, type GlassSurface } from './glass-surface'
 import { TAB_BAR, createTabBarMotion, type TabBarFrame, type TabBarSize } from './glass-tab-bar-motion'
-import { useLiquidGlassActive } from '../../providers/LiquidGlassContext'
+import { useLiquidGlassActive, useLiquidGlassPerformanceMode } from '../../providers/LiquidGlassContext'
 
 export type GlassTabBarItem<T extends string> = {
   value: T
@@ -467,28 +467,36 @@ function useTabBar(hostRef: RefObject<HTMLDivElement | null>, pillRef: RefObject
 
 function Bar<T extends string>({ items, value, surface, lens, tint, blur, optics, live = false, 'aria-label': label }: Pick<GlassTabBarProps<T>, 'items' | 'surface' | 'lens' | 'tint' | 'blur' | 'optics' | 'live' | 'aria-label'> & { value: T | null }) {
   const host = useRef<HTMLDivElement>(null)
+  const liquidGlassActive = useLiquidGlassActive()
+  const isPerfMode = useLiquidGlassPerformanceMode() && !liquidGlassActive
   const pill = useRef<HTMLSpanElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const glass = useGlassSurface(surface, tint === undefined && blur === undefined && !optics ? DEFAULT_SURFACE : 'liquid') // (A tint, a frost or optics of yours are those of `liquid`.)
   const index = items.findIndex((item) => item.value === value)
   useTabBar(host, pill, canvas, index, items.length, live, lens ?? (glass === 'liquid' ? 'liquid' : 'frosted'))
   const column = `(100% - ${2 * ROW_IN}px) / ${items.length}`
+  const barSurfaceClass = isPerfMode
+    ? 'bg-white text-neutral-900 ring-1 ring-black/15 ring-inset dark:bg-neutral-800 dark:text-neutral-100 dark:ring-white/15'
+    : 'bg-white/70 text-neutral-900 ring-1 ring-black/10 backdrop-blur-md ring-inset dark:bg-neutral-900/70 dark:text-white dark:ring-white/15 data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900'
   return (
     <TabsList
       ref={host}
       aria-label={label}
-      data-glass-host=""
-      className="relative isolate flex h-[86px] w-full touch-pan-y rounded-full bg-white/70 text-neutral-900 ring-1 ring-black/10 backdrop-blur-md ring-inset select-none [-webkit-tap-highlight-color:transparent] dark:bg-neutral-900/70 dark:text-white dark:ring-white/15 data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900"
+      data-glass-host={isPerfMode ? undefined : ''}
+      data-glass-off={isPerfMode ? '' : undefined}
+      className={`relative isolate flex h-[86px] w-full touch-pan-y rounded-full select-none [-webkit-tap-highlight-color:transparent] ${barSurfaceClass}`}
       style={{ padding: `4px ${ROW_IN}px` }}
     >
       {/* The glass layer must be the host's first child. */}
-      <GlassLayer surface={glass} floating tint={tint} blur={blur} live={live} swell={false} flash={FLASH} slack={{ x: 40, y: 40, fixedWidth: true }} optics={optics ? { ...OPTICS, ...optics } : OPTICS} />
+      {liquidGlassActive && (
+        <GlassLayer surface={glass} floating tint={tint} blur={blur} live={live} swell={false} flash={FLASH} slack={{ x: 40, y: 40, fixedWidth: true }} optics={optics ? { ...OPTICS, ...optics } : OPTICS} />
+      )}
       {/* The resting selection. Its width is a variable, so that the motion can write `width` and take it away again. While it moves its place is written by the motion, and it fades as the lens takes over. */}
       <span
         ref={pill}
         aria-hidden
         data-glass-highlight=""
-        className={`pointer-events-none absolute inset-y-1 w-[var(--tab-bar-pill)] rounded-full bg-black/[0.075] text-[color:var(--tab-bar-accent,#0055b3)] ${glass !== 'liquid' ? 'dark:bg-black/[0.34]' : 'dark:bg-white/[0.12]'} dark:text-[color:var(--tab-bar-accent,#7ac0ff)] ${index < 0 ? 'hidden' : ''}`}
+        className={`pointer-events-none absolute inset-y-1 w-[var(--tab-bar-pill)] rounded-full bg-black/[0.075] text-[color:var(--tab-bar-accent,#0055b3)] ${isPerfMode ? 'dark:bg-white/[0.14]' : glass !== 'liquid' ? 'dark:bg-black/[0.34]' : 'dark:bg-white/[0.12]'} dark:text-[color:var(--tab-bar-accent,#7ac0ff)] ${index < 0 ? 'hidden' : ''}`}
         style={{ insetInlineStart: `calc(${ROW_IN - PILL_OVER}px + ${Math.max(0, index)} * ${column})`, ['--tab-bar-pill' as string]: `calc(${column} + ${2 * PILL_OVER}px)` }}
       />
       {items.map((item) => (
@@ -500,13 +508,15 @@ function Bar<T extends string>({ items, value, surface, lens, tint, blur, optics
             item.value === value ? 'text-[color:var(--tab-bar-accent,#0055b3)] dark:text-[color:var(--tab-bar-accent,#7ac0ff)] [[data-glass-moving]_&]:text-inherit' : ''
           }`}
         >
-          <span aria-hidden className="grid size-20 -mt-10 shrink-0 place-items-center drop-shadow-md [&>*]:size-full">
+          <span aria-hidden className={`grid size-20 -mt-10 shrink-0 place-items-center [&>*]:size-full ${isPerfMode ? '' : 'drop-shadow-md'}`}>
             {item.icon}
           </span>
           <span className="max-w-full truncate">{item.label}</span>
         </TabsTab>
       ))}
-      <canvas ref={canvas} aria-hidden style={{ position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0, opacity: 0 }} />
+      {liquidGlassActive && (
+        <canvas ref={canvas} aria-hidden style={{ position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0, opacity: 0 }} />
+      )}
     </TabsList>
   )
 }

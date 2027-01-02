@@ -37,6 +37,7 @@ import { drawAround, drawDom, textBehind } from './dom-snapshot'
 import { GlassStyles } from './glass-layer'
 import { faceOf, useGlassSurface, type GlassSurface } from './glass-surface'
 import { SPRINGS, clamp, getGlassEngine, lerp, rgbCss, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
+import { useLiquidGlassActive } from '../../providers/LiquidGlassContext'
 
 /** One option is designed 80 units tall; the optics are scaled to the slider's 120-unit lens. */
 const OPTION_UNITS = 80
@@ -189,6 +190,8 @@ export type GlassLensProps = {
 }
 
 export function GlassLens({ value, orientation, disabled = false, surface: ownSurface }: GlassLensProps) {
+  const liquidGlassActive = useLiquidGlassActive()
+  const effectiveDisabled = disabled || !liquidGlassActive
   const glass = useGlassSurface(ownSurface)
   /** The track is glass of its own (a GlassLayer): the lens bends it and the page behind it. */
   const overGlass = glass !== 'liquid'
@@ -201,7 +204,7 @@ export function GlassLens({ value, orientation, disabled = false, surface: ownSu
     const canvas = canvasRef.current
     const root = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
-    const engine = disabled ? null : getGlassEngine()
+    const engine = effectiveDisabled ? null : getGlassEngine()
     if (!canvas || !root || !ctx || !engine) return
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -785,11 +788,13 @@ export function GlassLens({ value, orientation, disabled = false, surface: ownSu
       delete root.dataset.glassMoving
       delete root.dataset.glassTraveling
     }
-  }, [disabled, orientation, glass])
+  }, [effectiveDisabled, orientation, glass])
 
   useEffect(() => {
     syncRef.current?.(true)
   }, [value])
+
+  if (effectiveDisabled) return null
 
   return (
     <>

@@ -43,6 +43,7 @@ import { Slider, SliderThumb } from '@ui-sdk/react/slider'
 import { drawAround, drawDom } from './dom-snapshot'
 import { GlassStyles } from './glass-layer'
 import { DEFAULT_SURFACE, FROSTED, faceOf, useGlassSurface } from './glass-surface'
+import { useLiquidGlassActive, useLiquidGlassPerformanceMode } from '../../providers/LiquidGlassContext'
 import { SPRINGS, clamp, getGlassEngine, lerp, mixRgb, smooth, stepSpring, surfaceColorOf, type GlassView, type Rgb, type Spring } from './engine'
 
 export type GlassSlideState = 'idle' | 'pending' | 'success'
@@ -266,6 +267,8 @@ export function GlassSlideToConfirm({
   const shimmers = shimmer && !failed && !disabled
   // What the gesture reads: always the latest props, without rebuilding the glass.
   // The glass the thumb rests as: under `<GlassSurfaceProvider surface="liquid">` it is the white one.
+  const liquidGlassActive = useLiquidGlassActive()
+  const isPerfMode = useLiquidGlassPerformanceMode() && !liquidGlassActive
   const rests = useGlassSurface(undefined, DEFAULT_SURFACE)
   const live = useRef({ run, threshold, hint, disabled, state, fill, mirror, shimmers, rests })
   live.current = { run, threshold, hint, disabled, state, fill, mirror, shimmers, rests }
@@ -288,9 +291,9 @@ export function GlassSlideToConfirm({
 
   useEffect(() => {
     const root = rootRef.current
-    const canvas = canvasRef.current
-    const ctx = canvas?.getContext('2d')
-    if (!root || !canvas || !ctx) return
+    const canvas = liquidGlassActive ? canvasRef.current : null
+    const ctx = canvas ? canvas.getContext('2d') : null
+    if (!root || (liquidGlassActive && (!canvas || !ctx))) return
     const part = (name: string) => root.querySelector<HTMLElement>(`[data-glass-slide="${name}"]`)
     const track = part('track')
     const bed = part('bed')
@@ -309,7 +312,7 @@ export function GlassSlideToConfirm({
     // The default chevron bends into the check; a custom `icon` fades to it instead.
     const ink = mark.querySelector('[data-glass-slide="ink"]')
     const checkPath = check.querySelector('path')
-    let engine = getGlassEngine()
+    let engine = liquidGlassActive ? getGlassEngine() : null
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
 
     // Geometry (CSS px): track width and height, thumb diameter and inset, the thumb's travel.
@@ -774,8 +777,8 @@ export function GlassSlideToConfirm({
     }
 
     const view: GlassView = {
-      canvas,
-      ctx,
+      canvas: canvas as HTMLCanvasElement,
+      ctx: ctx as CanvasRenderingContext2D,
       dirty: false,
       visible: false,
       step: tick,
@@ -1054,7 +1057,7 @@ export function GlassSlideToConfirm({
       cancelAnimationFrame(raf)
       clearInterval(nudge)
       bands.forEach((one) => one.cancel())
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
+      if (canvas && ctx) ctx.clearRect(0, 0, canvas.width, canvas.height)
       io.disconnect()
       ro.disconnect()
       document.fonts?.removeEventListener('loadingdone', forgetLit)
@@ -1072,7 +1075,7 @@ export function GlassSlideToConfirm({
       root.style.removeProperty('--glass-slide-ink')
       controller.current = null
     }
-  }, [])
+  }, [liquidGlassActive])
 
   const swap = touched ? { 'data-glass-in': '' } : {}
   const statusText = state === 'pending' ? (pendingLabel ?? '') : state === 'success' ? (successLabel ?? '') : ''
@@ -1096,7 +1099,8 @@ export function GlassSlideToConfirm({
       disabled={disabled}
       format={statusText ? () => statusText : undefined}
       aria-busy={state === 'pending'}
-      data-glass-host=""
+      data-glass-host={isPerfMode ? undefined : ''}
+      data-glass-off={isPerfMode ? '' : undefined}
       data-glass-value="0"
       data-state={state}
       className={`relative isolate block w-full cursor-grab touch-pan-y [-webkit-tap-highlight-color:transparent] rounded-full font-medium whitespace-nowrap text-neutral-600 select-none not-data-[touched]:has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#3291FF] data-[readonly]:cursor-default data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 dark:text-neutral-300 ${s.host} ${className}`}
@@ -1111,7 +1115,9 @@ export function GlassSlideToConfirm({
         // (`!`: the Slider writes a thumb's place on it, inline.)
         className="pointer-events-none inset-0! m-0! size-full [translate:none]!"
       />
-      <canvas ref={canvasRef} aria-hidden style={{ position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }} />
+      {liquidGlassActive && (
+        <canvas ref={canvasRef} aria-hidden style={{ position: 'absolute', zIndex: 30, maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }} />
+      )}
       {/* The track. Once confirmed its left edge retreats into the thumb, carrying the status text. */}
       <span aria-hidden data-glass-slide="track" className="absolute inset-y-0 right-0 left-0">
         <span data-glass-slide="bed" className="absolute inset-x-0 -inset-y-2 rounded-full bg-black/[0.06] dark:bg-white/[0.1]" style={{ clipPath: REST }} />

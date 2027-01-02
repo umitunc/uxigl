@@ -21,6 +21,7 @@ import type { ReactNode } from 'react'
 import { GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
+import { useLiquidGlassActive, useLiquidGlassPerformanceMode } from '../../providers/LiquidGlassContext'
 
 export type GlassTabOption<T extends string> = { value: T; label: ReactNode; icon?: ReactNode; 'aria-label'?: string; 'data-testid'?: string }
 export type GlassTabsAppearance = 'default' | 'glass'
@@ -87,21 +88,33 @@ export function GlassTabs<T extends string>({
   ...aria
 }: GlassTabsProps<T>) {
   // Frosted or hybrid, the track is glass too, and the lens over it bends it.
+  const liquidGlassActive = useLiquidGlassActive()
+  const isPerfMode = useLiquidGlassPerformanceMode() && !liquidGlassActive
   const isTintedActive = activeTone === 'violet'
   const glass = useGlassSurface(
     surface,
     highlightClassName || isTintedActive || /(^|\s)!?bg-/.test(className) ? 'liquid' : DEFAULT_SURFACE,
   ) // (A track or a highlight in a colour of yours is that of `liquid`.)
   const frosted = glass !== 'liquid' || appearance === 'glass'
+  const hasCustomTrackBg = /(^|\s)!?bg-/.test(className)
   const highlight =
     highlightClassName ??
     (isTintedActive
       ? activeToneHighlights.violet
-      : frosted
-        ? 'bg-black/[0.075] dark:bg-black/[0.34]'
-        : activeToneHighlights.neutral)
+      : isPerfMode
+        ? 'border border-black/12 bg-white dark:border-white/15 dark:bg-neutral-700'
+        : frosted
+          ? 'bg-black/[0.075] dark:bg-black/[0.34]'
+          : activeToneHighlights.neutral)
   const vertical = orientation === 'vertical'
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : vertical ? stacked[size] : 'rounded-full'
+  const trackLook = isPerfMode
+    ? hasCustomTrackBg
+      ? ''
+      : 'border border-black/10 bg-neutral-100 dark:border-white/15 dark:bg-neutral-800'
+    : frosted
+      ? 'bg-white/70 backdrop-blur-md dark:bg-neutral-800/70'
+      : `bg-black/[0.05] dark:bg-white/[0.08] ${hasCustomTrackBg ? '' : COVERED}`
   return (
     <SegmentedControl<T>
       aria-label={aria['aria-label']}
@@ -111,12 +124,13 @@ export function GlassTabs<T extends string>({
       }}
       orientation={orientation}
       name={name}
-      data-glass-host=""
-      className={`relative isolate inline-flex ${vertical ? 'flex-col items-stretch' : 'items-center'} gap-1 ${corners} ${frosted ? 'bg-white/70 backdrop-blur-md dark:bg-neutral-800/70' : `bg-black/[0.05] dark:bg-white/[0.08] ${/(^|\s)!?bg-/.test(className) ? '' : COVERED}`} p-1 ${className}`}
+      data-glass-host={isPerfMode ? undefined : ''}
+      data-glass-off={isPerfMode ? '' : undefined}
+      className={`relative isolate inline-flex ${vertical ? 'flex-col items-stretch' : 'items-center'} gap-1 ${corners} ${trackLook} p-1 ${className}`}
     >
       {/* The glass layer must be the host's first child. */}
-      {frosted && <GlassLayer surface={glass} swell={false} optics={TRACK} />}
-      <GlassLens value={value} orientation={orientation} surface={glass} />
+      {liquidGlassActive && frosted && <GlassLayer surface={glass} swell={false} optics={TRACK} />}
+      {liquidGlassActive && <GlassLens value={value} orientation={orientation} surface={glass} />}
       {options.map((o) => {
         const selected = o.value === value
         return (
@@ -128,11 +142,15 @@ export function GlassTabs<T extends string>({
             className={`relative inline-flex cursor-pointer items-center justify-center rounded-full font-semibold whitespace-nowrap transition-colors duration-200 outline-none [[data-glass-moving]_&]:transition-none select-none focus-visible:ring-2 focus-visible:ring-[#3291FF] [&_svg]:shrink-0 ${sizes[size]} ${
               selected && isTintedActive
                 ? '!text-white [[data-glass-traveling]_&]:!text-neutral-700 dark:[[data-glass-traveling]_&]:!text-neutral-200'
-                : frosted
-                  ? '!text-neutral-900 dark:!text-white'
-                  : selected
-                    ? '!text-neutral-900 dark:!text-white [[data-glass-traveling]_&]:!text-neutral-500 dark:[[data-glass-traveling]_&]:!text-neutral-400'
-                    : `text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white ${LABEL_OVER_TEXT}`
+                : isPerfMode
+                  ? selected
+                    ? '!text-neutral-900 dark:!text-white'
+                    : 'text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white'
+                  : frosted
+                    ? '!text-neutral-900 dark:!text-white'
+                    : selected
+                      ? '!text-neutral-900 dark:!text-white [[data-glass-traveling]_&]:!text-neutral-500 dark:[[data-glass-traveling]_&]:!text-neutral-400'
+                      : `text-neutral-500 hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-white ${LABEL_OVER_TEXT}`
             }`}
           >
             {selected && (

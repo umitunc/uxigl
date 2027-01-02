@@ -65,7 +65,7 @@ import { GLOW, GLOW_SMALL, GOOEY, HANDED_ON, MENU, MORPH, MORPH_GLOW, MORPH_GLOW
 import { GlassStyles, whenSettled, type GlassOptics } from './glass-layer'
 import { createPopupFadeGuard } from './glass-popup-motion'
 import { DEFAULT_SURFACE, FROSTED, faceOf, frameOf, useGlassSurface, type GlassSurface } from './glass-surface'
-import { useLiquidGlassActive } from '../../providers/LiquidGlassContext'
+import { useLiquidGlassActive, useLiquidGlassPerformanceMode } from '../../providers/LiquidGlassContext'
 
 const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect
 
@@ -1787,7 +1787,32 @@ export function GlassPopupSurface({ popup: morph }: { popup: GlassPopup }) {
 /** The anchor's share of the glass: the first child of the control that opens the popup. */
 export function GlassPopupAnchor({ popup }: { popup: GlassPopup }) {
   const liquidGlassActive = useLiquidGlassActive()
+  const isPerfMode = useLiquidGlassPerformanceMode() && !liquidGlassActive
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const offRef = useRef<HTMLTemplateElement>(null)
+  const hadHostRef = useRef(false)
+
+  useIsomorphicLayoutEffect(() => {
+    if (!isPerfMode) {
+      const triggerEl = canvasRef.current?.parentElement ?? offRef.current?.parentElement
+      if (triggerEl) {
+        delete triggerEl.dataset.glassOff
+        if (hadHostRef.current && !triggerEl.hasAttribute('data-glass-host')) {
+          triggerEl.setAttribute('data-glass-host', '')
+        }
+      }
+      hadHostRef.current = false
+      return
+    }
+    const triggerEl = offRef.current?.parentElement
+    if (!triggerEl) return
+    if (triggerEl.hasAttribute('data-glass-host')) {
+      hadHostRef.current = true
+      triggerEl.removeAttribute('data-glass-host')
+    }
+    triggerEl.dataset.glassOff = ''
+  })
+
   useEffect(() => (liquidGlassActive ? popup.setTrigger(canvasRef.current) : undefined), [popup, liquidGlassActive])
   return (
     <>
@@ -1795,7 +1820,11 @@ export function GlassPopupAnchor({ popup }: { popup: GlassPopup }) {
       <style href="liquid-glass-popup" precedence="default">
         {CSS}
       </style>
-      {liquidGlassActive && <canvas ref={canvasRef} aria-hidden style={canvasStyle} />}
+      {liquidGlassActive ? (
+        <canvas ref={canvasRef} aria-hidden style={canvasStyle} />
+      ) : (
+        <template ref={offRef} data-glass-anchor-off="" />
+      )}
     </>
   )
 }

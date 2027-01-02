@@ -1,34 +1,8 @@
 'use client'
 
 // GlassButtonGroup — related actions in one body of liquid glass. The buttons share a single
-// lens: point at any of them and the whole body swells, press one and it grows.
-//
-//   <GlassButtonGroup aria-label="Message">
-//     <GlassButtonGroupItem>Archive</GlassButtonGroupItem>
-//     <GlassButtonGroupItem>Report</GlassButtonGroupItem>
-//     <GlassButtonGroupSeparator />
-//     <GlassButtonGroupItem aria-label="More"><Ellipsis /></GlassButtonGroupItem>
-//   </GlassButtonGroup>
-//
-// Nest groups to keep some actions together and some apart: the outer group only spaces them.
-//
-//   <GlassButtonGroup aria-label="Message">
-//     <GlassButtonGroup><GlassButtonGroupItem aria-label="Back"><ArrowLeft /></GlassButtonGroupItem></GlassButtonGroup>
-//     <GlassButtonGroup>…Archive, Report…</GlassButtonGroup>
-//   </GlassButtonGroup>
-//
-// An item that is an icon can show its word under the pointer or the keyboard's focus: give it
-// the word (`reveal`). The icon stays, the word comes in beside it and the body grows with it.
-//
-//   <GlassButtonGroupItem reveal="Back"><ArrowLeft /></GlassButtonGroupItem>
-//
-// The glass is Button's clear glass: it bends the page behind it. A `bg-*` class of your own colours
-// it (`className="bg-blue-600 text-white"`). The items are plain
-// buttons with no glass of their own: do not put a GlassButton inside.
-// The group is a toolbar: one tab stop for all of it, the arrow keys (Home and End too) move
-// between its items, and a group nested in it is a `group` of the same toolbar. UI SDK owns
-// that (the roving focus, disabled items that stay reachable, ARIA); the kit's engine owns the
-// glass. Needs @ui-sdk/core and @ui-sdk/react. COPY VERBATIM. MIT.
+// lens: point at any of them and the whole body swells, press one and it grows. Needs @ui-sdk/core
+// and @ui-sdk/react. COPY VERBATIM. MIT.
 
 import { Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator } from '@ui-sdk/react/toolbar'
 import {
@@ -52,6 +26,7 @@ import type { GlassTempo } from './engine'
 import { GLASS_REVEAL, GlassLayer, GlassReveal, GlassSwap, followGlass, type GlassMaterial } from './glass-layer'
 import { DEFAULT_SURFACE, useGlassSurface, type GlassSurface } from './glass-surface'
 import { GlassPopupAnchor, GlassPopupContext } from './glass-popup'
+import { useLiquidGlassActive, useLiquidGlassPerformanceMode } from '../../providers/LiquidGlassContext'
 
 export type GlassButtonGroupSize = 'sm' | 'md' | 'lg'
 export type GlassButtonGroupOrientation = 'horizontal' | 'vertical'
@@ -149,11 +124,18 @@ const STACKED = { shadowOffset: 0.35, shadowSoftness: 0.35 }
 // Tinted glass with no `bg-*` class of your own is white, in light and dark.
 const WHITE = 'bg-white text-neutral-900'
 
-// The look before the glass draws (first paint, and the permanent look without WebGL2).
+// The look before the glass draws (first paint in Quality Mode).
 const fallback: Record<GlassMaterial, string> = {
   // Text follows the glass's own tone once it draws, so it reads on any backdrop.
   clear:
     'border border-black/10 bg-white/60 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
+  tinted: '',
+}
+
+// Flat, high-contrast surface for Performance Mode (zero backdrop-blur, zero 3D shadow, zero canvas).
+const perfFallback: Record<GlassMaterial, string> = {
+  clear:
+    'border border-black/15 bg-white text-neutral-900 hover:bg-neutral-50 dark:border-white/15 dark:bg-neutral-800 dark:text-neutral-100 dark:hover:bg-neutral-700',
   tinted: '',
 }
 
@@ -170,6 +152,8 @@ export function GlassButtonGroup({
   className = '',
   ...rest
 }: GlassButtonGroupProps) {
+  const liquidGlassActive = useLiquidGlassActive()
+  const isPerfMode = useLiquidGlassPerformanceMode() && !liquidGlassActive
   const vertical = orientation === 'vertical'
   const coloured = /(^|\s)!?bg-/.test(className)
   const material = ownMaterial ?? (coloured ? 'tinted' : 'clear')
@@ -181,7 +165,7 @@ export function GlassButtonGroup({
   // is its own body of glass, so some actions sit together and some apart.
   if (Children.toArray(children).some((child) => isValidElement(child) && child.type === GlassButtonGroup)) {
     return (
-      <Frame orientation={orientation} disabled={disabled} loop={loop} data-glass-tempo={tempo} className={`inline-flex shrink-0 gap-2 ${vertical ? 'flex-col items-stretch' : 'items-center'} ${className}`} {...rest}>
+      <Frame orientation={orientation} disabled={disabled} loop={loop} data-glass-tempo={!isPerfMode ? tempo : undefined} className={`inline-flex shrink-0 gap-2 ${vertical ? 'flex-col items-stretch' : 'items-center'} ${className}`} {...rest}>
         {children}
       </Frame>
     )
@@ -189,19 +173,21 @@ export function GlassButtonGroup({
   const white = material === 'tinted' && !coloured ? WHITE : ''
   // Any `rounded-*` class of your own replaces the group's corners.
   const corners = /(^|\s)!?rounded-/.test(className) ? '' : vertical ? bodies[size].stacked : 'rounded-full'
+  const surfaceClass = isPerfMode ? perfFallback[material] : fallback[material]
   return (
     <Frame
       orientation={orientation}
       disabled={disabled}
       loop={loop}
-      data-glass-host=""
-      data-glass-tempo={tempo}
-      data-glass-fill={popup && material === 'tinted' ? '' : undefined}
-      className={`inline-flex shrink-0 ${vertical ? 'flex-col items-stretch' : 'items-center'} ${corners} ${bodies[size].pad} font-semibold whitespace-nowrap select-none ${fallback[material]} ${white} ${className}`}
+      data-glass-host={isPerfMode ? undefined : ''}
+      data-glass-off={isPerfMode ? '' : undefined}
+      data-glass-tempo={!isPerfMode ? tempo : undefined}
+      data-glass-fill={!isPerfMode && popup && material === 'tinted' ? '' : undefined}
+      className={`inline-flex shrink-0 ${vertical ? 'flex-col items-stretch' : 'items-center'} ${corners} ${bodies[size].pad} font-semibold whitespace-nowrap select-none ${surfaceClass} ${white} ${className}`}
       {...rest}
     >
-      {/* The glass layer must be the host's first child. */}
-      {popup ? <GlassPopupAnchor popup={popup} /> : <GlassLayer material={material} surface={glass} tint={tint} optics={vertical ? STACKED : undefined} />}
+      {/* The glass layer must be the host's first child when Quality Mode is active. */}
+      {popup ? <GlassPopupAnchor popup={popup} /> : liquidGlassActive ? <GlassLayer material={material} surface={glass} tint={tint} optics={vertical ? STACKED : undefined} /> : null}
       <GroupContext.Provider value={{ size, vertical }}>{children}</GroupContext.Provider>
     </Frame>
   )

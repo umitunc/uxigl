@@ -63,7 +63,7 @@ export function useGlassCap({
   const sim = useRef({ fill: { x: on ? 1 : 0, v: 0 } as Spring, press: { x: 0, v: 0 } as Spring })
   const size = { width: (BOX + MARGIN.x * 2) * unit, height: (BOX + MARGIN.top + MARGIN.bottom) * unit }
 
-  const { canvasRef, failed } = useGlassCanvas({
+  const { canvasRef, failed, isPerfMode } = useGlassCanvas({
     ...size,
     unit,
     cursorLight: true,
@@ -108,16 +108,19 @@ export function useGlassCap({
 
   const canvas: ReactNode = (
     <>
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute"
-        style={{ left: -MARGIN.x * unit, top: -MARGIN.top * unit, ...size, visibility: failed ? 'hidden' : undefined }}
-      />
-      {/* Without WebGL2: the same box and mark in plain CSS. */}
+      {!failed && (
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute"
+          style={{ left: -MARGIN.x * unit, top: -MARGIN.top * unit, ...size }}
+        />
+      )}
+      {/* Without WebGL2 or in Performance Mode: the same box and mark in plain CSS. */}
       {failed && (
         <span
           aria-hidden="true"
+          data-glass-off={isPerfMode ? '' : undefined}
           className={`pointer-events-none absolute inset-0 border ${on ? 'border-transparent' : 'border-black/45 dark:border-white/45'}`}
           style={{ borderRadius: (radius / BOX) * box, backgroundColor: on ? (color ?? glassTokens.light.accent) : undefined }}
         >

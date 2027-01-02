@@ -18,6 +18,7 @@ import { useEffect, useRef } from 'react'
 import { drawAround, drawDom } from './dom-snapshot'
 import { GlassStyles } from './glass-layer'
 import { getGlassEngine, rgbCss, surfaceColorOf, type GlassView, type Rgb } from './engine'
+import { useLiquidGlassActive, useLiquidGlassPerformanceMode } from '../../providers/LiquidGlassContext'
 
 export type GlassBadgeSize = 'sm' | 'md'
 
@@ -44,9 +45,12 @@ const BADGE_SIZE_CLASS: Record<GlassBadgeSize, string> = {
 }
 
 export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, size = 'sm', className = '' }: GlassBadgeProps) {
+  const liquidGlassActive = useLiquidGlassActive()
+  const isPerfMode = useLiquidGlassPerformanceMode() && !liquidGlassActive
   const canvasRef = useRef<HTMLCanvasElement>(null)
 
   useEffect(() => {
+    if (!liquidGlassActive) return
     const canvas = canvasRef.current
     const host = canvas?.parentElement
     const ctx = canvas?.getContext('2d')
@@ -249,19 +253,24 @@ export function GlassBadge({ children, dotColor, speed = 0.4, tint = 0.82, size 
       parent?.removeEventListener('pointerleave', leave)
       delete host.dataset.glassReady
     }
-  }, [children, dotColor, speed, tint, size])
+  }, [children, dotColor, speed, tint, size, liquidGlassActive])
 
   return (
     <span
-      data-glass-host=""
-      className={`pointer-events-none inline-flex ${BADGE_SIZE_CLASS[size]} items-center overflow-visible rounded-full bg-[#3291FF] leading-none font-semibold tracking-[-0.01em] [:where(&)]:text-white ${className}`}
+      data-glass-host={isPerfMode ? undefined : ''}
+      data-glass-off={isPerfMode ? '' : undefined}
+      className={`relative pointer-events-none inline-flex ${BADGE_SIZE_CLASS[size]} items-center overflow-visible rounded-full bg-[#3291FF] leading-none font-semibold tracking-[-0.01em] [:where(&)]:text-white ${className}`}
     >
-      <GlassStyles />
-      <canvas
-        ref={canvasRef}
-        aria-hidden
-        style={{ position: 'absolute', maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
-      />
+      {liquidGlassActive && (
+        <>
+          <GlassStyles />
+          <canvas
+            ref={canvasRef}
+            aria-hidden
+            style={{ position: 'absolute', maxWidth: 'none', pointerEvents: 'none', width: 0, height: 0 }}
+          />
+        </>
+      )}
       <span className="sr-only">{children}</span>
       {/* CSS fallback until the glass draws (and without WebGL2). */}
       <span

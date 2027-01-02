@@ -1,0 +1,125 @@
+/* ============================================================================
+ * PERFORMANCE MODE PARITY (:root[data-webgl='false'|'off'], reduced-motion,
+ * [data-glass-off])
+ * Eliminates all backdrop-filter blurs, specular 3D insets, and elevated lens
+ * glows in Performance Mode while keeping Quality Mode (data-webgl='true')
+ * 100% untouched. Preserves Light & Dark WCAG AA/AAA contrast via elevated
+ * semantic tokens.
+ * ============================================================================ */
+
+:root:is([data-webgl='false'], [data-webgl='off'], [data-reduced-motion='true']) {
+  --uxu-glass-blur: 0px;
+  --uxu-specular-inset: 0 0 0 transparent;
+  --uxu-segmented-active-shadow: none;
+  --uxu-mat-ultrathin-blur: 0px;
+  --uxu-mat-thin-blur: 0px;
+  --uxu-mat-regular-blur: 0px;
+  --uxu-mat-thick-blur: 0px;
+  --uxu-liquid-regular-blur: 0px;
+  --uxu-liquid-clear-blur: 0px;
+}
+
+/* 1. Inputs, Selects, Popovers, Tooltips, Modals & Drawers */
+:root:is([data-webgl='false'], [data-webgl='off'], [data-reduced-motion='true']) .uxu-input-box--glass,
+[data-glass-off] .uxu-input-box--glass,
+.uxu-input-box--glass[data-glass-off] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none;
+  background: var(--uxu-bg-elevated);
+  border-color: var(--uxu-border-strong);
+}
+
+:root:is([data-webgl='false'], [data-webgl='off'], [data-reduced-motion='true'])
+  :is(
+    .uxu-select-popover,
+    .uxu-popover,
+    .uxu-theme-export-popover,
+    .uxu-tooltip,
+    .uxu-modal,
+    .uxu-modal--variant-glass,
+    .uxu-drawer
+  ),
+[data-glass-off]
+  :is(
+    .uxu-select-popover,
+    .uxu-popover,
+    .uxu-theme-export-popover,
+    .uxu-tooltip,
+    .uxu-modal,
+    .uxu-modal--variant-glass,
+    .uxu-drawer
+  ) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: var(--uxu-bg-elevated);
+}
+
+/* 2. Overlay Backdrops, Headers, Sidebars, Cards, Buttons, Badges, Chips, Alerts & Toasts */
+:root:is([data-webgl='false'], [data-webgl='off'], [data-reduced-motion='true'])
+  :is(
+    .uxu-modal-backdrop,
+    .uxu-drawer-backdrop,
+    .uxu-sidebar-backdrop,
+    .uxu-card--glass,
+    .uxu-card--tonal,
+    .uxu-card--elevated,
+    .uxu-stat-card,
+    .uxu-btn--glass,
+    .uxu-badge--glass,
+    .uxu-chip--glass,
+    .uxu-alert--glass,
+    .uxu-toast,
+    .uxu-topbar,
+    .uxu-dash-header,
+    .uxu-sidebar,
+    .uxu-sidebar--glass,
+    .uxu-sidebar__flyout,
+    .uxu-carousel__btn
+  ),
+[data-glass-off]
+  :is(
+    .uxu-card--glass,
+    .uxu-btn--glass,
+    .uxu-badge--glass,
+    .uxu-chip--glass,
+    .uxu-alert--glass,
+    .uxu-toast,
+    .uxu-carousel__btn
+  ) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 3. SegmentedControl & Pill Tabs: Flat High-Contrast Capsule (Zero 3D Lens Shadow) */
+:root:is([data-webgl='false'], [data-webgl='off'], [data-reduced-motion='true']) .uxu-segmented,
+[data-glass-off] .uxu-segmented {
+  box-shadow: none;
+}
+
+:root:is([data-webgl='false'], [data-webgl='off'], [data-reduced-motion='true']) .uxu-segmented__thumb,
+[data-glass-off] .uxu-segmented__thumb {
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+:root:is([data-webgl='false'], [data-webgl='off'], [data-reduced-motion='true'])
+  .uxu-tabs--pill
+  .uxu-tabs__tab--active,
+[data-glass-off] .uxu-tabs--pill .uxu-tabs__tab--active {
+  background: var(--uxu-segmented-active-bg);
+  border: 1px solid var(--uxu-segmented-active-border);
+  color: var(--uxu-segmented-active-fg);
+  box-shadow: none;
+}
+
+/* 4. Liquid Glass [data-glass-off] Hosts, Popups & OSGL Workspace Surfaces */
+[data-glass-off]:not([data-glass-popup]),
+[data-glass-off] [data-glass-fallback],
+[data-glass-popup][data-glass-off],
+:root:is([data-webgl='false'], [data-webgl='off'], [data-reduced-motion='true']) [data-osgl-root='true'],
+:root:is([data-webgl='false'], [data-webgl='off'], [data-reduced-motion='true']) [data-osgl-root='true'] * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}

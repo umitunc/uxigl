@@ -40,6 +40,7 @@ export function supportsWebGL2(): boolean {
 }
 
 const LiquidGlassContext = createContext<boolean>(false);
+const LiquidGlassModeContext = createContext<'default' | 'quality' | 'performance'>('default');
 
 export interface LiquidGlassProviderProps {
   /** When false, WebGL2 liquid-glass effects are completely disabled (zero overhead). */
@@ -63,14 +64,16 @@ export const LiquidGlassProvider: React.FC<LiquidGlassProviderProps> = ({
   }, [isActive]);
 
   return (
-    <LiquidGlassContext.Provider value={isActive}>
-      {isActive && (
-        <Suspense fallback={null}>
-          <LazyGlassStyles />
-        </Suspense>
-      )}
-      {children}
-    </LiquidGlassContext.Provider>
+    <LiquidGlassModeContext.Provider value={active ? 'quality' : 'performance'}>
+      <LiquidGlassContext.Provider value={isActive}>
+        {isActive && (
+          <Suspense fallback={null}>
+            <LazyGlassStyles />
+          </Suspense>
+        )}
+        {children}
+      </LiquidGlassContext.Provider>
+    </LiquidGlassModeContext.Provider>
   );
 };
 
@@ -81,4 +84,12 @@ export const LiquidGlassProvider: React.FC<LiquidGlassProviderProps> = ({
  */
 export function useLiquidGlassActive(): boolean {
   return useContext(LiquidGlassContext);
+}
+
+/**
+ * Returns `true` when an ancestor `<LiquidGlassProvider active={false}>` explicitly
+ * enabled Performance Mode (flat, high-contrast surfaces with zero blur/canvas/host).
+ */
+export function useLiquidGlassPerformanceMode(): boolean {
+  return useContext(LiquidGlassModeContext) === 'performance';
 }
